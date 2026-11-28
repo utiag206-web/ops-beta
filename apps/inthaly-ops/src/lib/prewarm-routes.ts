@@ -78,7 +78,7 @@ const CRITICAL_OFFLINE_ROUTES = [
 let isPrewarmingRunning = false
 let isPrewarmingComplete = false
 
-export async function warmApplicationRoutes(force = false, companySlug?: string) {
+export async function warmApplicationRoutes(force = false, companySlug?: string | string[]) {
   if (typeof window === 'undefined') return
   if (!navigator.onLine) return
   if (isPrewarmingRunning) return
@@ -103,20 +103,33 @@ export async function warmApplicationRoutes(force = false, companySlug?: string)
 
   isPrewarmingRunning = true
   try {
-    // 1. Resolve company slug for Worker Portal prewarming
-    let activeSlug = companySlug
-    if (!activeSlug) {
-      try {
-        const session = await getOfflineSession()
-        if (session?.company_slug) {
-          activeSlug = session.company_slug
-        }
-      } catch (_) {}
+    // 1. Resolve company slugs dynamically for Worker Portal prewarming (multi-tenant agnostic)
+    const companySlugs: string[] = []
+    if (companySlug) {
+      if (Array.isArray(companySlug)) {
+        companySlugs.push(...companySlug)
+      } else {
+        companySlugs.push(companySlug)
+      }
+    }
+    try {
+      const session = await getOfflineSession()
+      if (session?.company_slug && !companySlugs.includes(session.company_slug)) {
+        companySlugs.push(session.company_slug)
+      }
+    } catch (_) {}
+
+    // Si el usuario está navegando en el portal de cualquier empresa (/w/[slug]), agregarlo dinámicamente
+    if (p.startsWith('/w/')) {
+      const currentSlug = p.split('/')[2]
+      if (currentSlug && !companySlugs.includes(currentSlug)) {
+        companySlugs.push(currentSlug)
+      }
     }
 
     const routesToWarm = [...CRITICAL_OFFLINE_ROUTES]
-    if (activeSlug) {
-      const workerPortalRoute = `/w/${activeSlug}`
+    for (const slug of companySlugs) {
+      const workerPortalRoute = `/w/${slug}`
       if (!routesToWarm.includes(workerPortalRoute)) {
         routesToWarm.push(workerPortalRoute)
       }

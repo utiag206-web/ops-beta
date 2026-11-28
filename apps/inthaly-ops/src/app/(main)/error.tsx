@@ -100,21 +100,21 @@ export default function MainSectionError({
         {/* Textos contextuales */}
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-tight uppercase mb-1 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/50">
-            {isOffline ? 'Modo sin conexión' : isChunkError ? 'Nueva versión' : 'Aviso del sistema'}
+            {isOffline ? '⚡ Modo Fuera de Línea' : isChunkError ? 'Nueva versión' : 'Aviso del sistema'}
           </div>
           <h2 className="text-lg font-black text-slate-800 dark:text-white tracking-tight">
             {isOffline 
-              ? 'Sección no disponible sin conexión' 
+              ? 'Módulo en Espera de Sincronización' 
               : isChunkError 
               ? 'Recompilación de módulo requerida'
               : 'Inconveniente al cargar esta sección'}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
             {isOffline
-              ? 'Esta sección requiere conexión para consultar registros en vivo con el servidor central. Tus operaciones locales están seguras y puedes acceder a los módulos con soporte fuera de línea.'
+              ? 'Estás operando fuera de línea. Si este módulo requiere datos en vivo que aún no se descargaron, puedes volver a tu pantalla anterior o continuar trabajando en los módulos con soporte local.'
               : isChunkError
               ? 'Se ha detectado una nueva versión de este módulo. Pulsa «Recargar módulo» para sincronizar.'
-              : 'Ocurrió un contratiempo temporal al procesar el contenido de esta sección. Puedes reintentar la operación o volver al panel principal.'}
+              : 'Ocurrió un contratiempo temporal al procesar el contenido de esta sección. Puedes reintentar la operación o volver a tu pantalla previa.'}
           </p>
         </div>
 
@@ -122,7 +122,7 @@ export default function MainSectionError({
         {isOffline && (
           <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/60 rounded-xl p-3 text-left space-y-2">
             <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider block">
-              Módulos con soporte local disponible:
+              Módulos con soporte local completo:
             </span>
             <div className="flex flex-wrap gap-1.5">
               <Link 
@@ -159,35 +159,43 @@ export default function MainSectionError({
           </div>
         )}
 
-        {/* Feedback de reintento de conexión */}
+        {/* Feedback de comprobación de señal */}
         {pingStatus === 'still_offline' && (
-          <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 font-medium">
-            Aún no se detecta conexión con el servidor. Puedes continuar en los módulos locales.
+          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-700 dark:text-slate-300 font-medium">
+            Continuando en modo fuera de línea. Tus datos y formularios locales están habilitados.
           </div>
         )}
         {pingStatus === 'online' && (
           <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-800 dark:text-emerald-300 font-medium flex items-center justify-center gap-1.5">
-            <CheckCircle2 size={13} /> Conexión restablecida. Sincronizando...
+            <CheckCircle2 size={13} /> Señal detectada. Actualizando datos en vivo...
           </div>
         )}
 
-        {/* Botones de acción */}
+        {/* Botones de acción sin atrapamiento */}
         <div className="flex flex-col sm:flex-row gap-2 pt-1 justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.history.length > 1) {
+                window.history.back()
+              } else {
+                window.location.href = '/dashboard'
+              }
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors shadow-xs cursor-pointer"
+          >
+            <ArrowLeft size={13} /> Volver a la pantalla anterior
+          </button>
+          
           <button
             type="button"
             disabled={isCheckingPing}
             onClick={handleRetry}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:bg-blue-400 text-white font-bold text-xs transition-colors shadow-xs cursor-pointer"
-          >
-            <RefreshCw size={13} className={isCheckingPing ? 'animate-spin' : ''} />
-            {isCheckingPing ? 'Comprobando señal...' : isOffline ? 'Reintentar conexión' : isChunkError ? 'Recargar módulo' : 'Reintentar'}
-          </button>
-          <Link
-            href="/dashboard"
             className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer"
           >
-            <ArrowLeft size={13} /> Volver al Dashboard
-          </Link>
+            <RefreshCw size={13} className={isCheckingPing ? 'animate-spin' : ''} />
+            {isCheckingPing ? 'Comprobando señal...' : isOffline ? 'Sincronizar datos en línea' : isChunkError ? 'Recargar módulo' : 'Reintentar'}
+          </button>
         </div>
 
         {/* Detalles técnicos colapsables para depuración */}
