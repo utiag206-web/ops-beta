@@ -551,6 +551,12 @@ export default function WorkerPortalClient({ company, session: initialSession }:
     triggerSync()
   }
 
+  const isNetworkFailure = (error: any) => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return true
+    const msg = error?.message || ''
+    return msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed') || msg.includes('offline') || msg.includes('Offline')
+  }
+
   // Handle Check In
   const handleCheckIn = async (selectedLocationId?: string) => {
     setMarkingAttendance(true)
@@ -583,7 +589,7 @@ export default function WorkerPortalClient({ company, session: initialSession }:
         toast.error(res.error || 'Error al registrar ingreso.')
       }
     } catch (error: any) {
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (isNetworkFailure(error)) {
         await handleOfflinePunch('in', { locationId: selectedLocationId })
       } else {
         toast.error(error.message || 'Error de red al registrar ingreso.')
@@ -625,7 +631,7 @@ export default function WorkerPortalClient({ company, session: initialSession }:
         toast.error(res.error || 'Error al registrar inicio de refrigerio.')
       }
     } catch (error: any) {
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (isNetworkFailure(error)) {
         await handleOfflinePunch('break_start', { locationId: selectedLocationId })
       } else {
         toast.error(error.message || 'Error de red al registrar inicio de refrigerio.')
@@ -667,7 +673,7 @@ export default function WorkerPortalClient({ company, session: initialSession }:
         toast.error(res.error || 'Error al registrar fin de refrigerio.')
       }
     } catch (error: any) {
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (isNetworkFailure(error)) {
         await handleOfflinePunch('break_end', { locationId: selectedLocationId })
       } else {
         toast.error(error.message || 'Error de red al registrar fin de refrigerio.')
@@ -709,7 +715,7 @@ export default function WorkerPortalClient({ company, session: initialSession }:
         toast.error(res.error || 'Error al registrar salida.')
       }
     } catch (error: any) {
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (isNetworkFailure(error)) {
         await handleOfflinePunch('out', { locationId: selectedLocationId })
       } else {
         toast.error(error.message || 'Error de red al registrar salida.')
@@ -813,20 +819,24 @@ export default function WorkerPortalClient({ company, session: initialSession }:
     }
 
     setIsSigning(true)
+    const signatureBase64 = canvas.toDataURL('image/png')
+    const queueOfflineSignature = async () => {
+      await addOperationToQueue({
+        id: `ppe-${crypto.randomUUID()}`,
+        entity: 'ppe',
+        action: 'sign_delivery',
+        payload: { deliveryId: activePPETosign.id, signatureBase64 },
+        company_id: session?.companyId || company.id
+      })
+      setPpeDeliveries(prev => prev.map(p => p.id === activePPETosign.id ? { ...p, status: 'signed_offline' } : p))
+      toast.info('Sin conexión. Firma de EPP guardada localmente en tu dispositivo.')
+      setActivePPETosign(null)
+      triggerSync()
+    }
+
     try {
-      const signatureBase64 = canvas.toDataURL('image/png')
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        await addOperationToQueue({
-          id: `ppe-${crypto.randomUUID()}`,
-          entity: 'ppe',
-          action: 'sign_delivery',
-          payload: { deliveryId: activePPETosign.id, signatureBase64 },
-          company_id: session?.companyId || company.id
-        })
-        setPpeDeliveries(prev => prev.map(p => p.id === activePPETosign.id ? { ...p, status: 'signed_offline' } : p))
-        toast.info('Sin conexión. Firma de EPP guardada localmente en tu dispositivo.')
-        setActivePPETosign(null)
-        triggerSync()
+        await queueOfflineSignature()
         return
       }
 
@@ -840,9 +850,8 @@ export default function WorkerPortalClient({ company, session: initialSession }:
         toast.error(res.error || 'Error al guardar la firma.')
       }
     } catch (error) {
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        toast.info('Sin conexión. Firma guardada localmente.')
-        setActivePPETosign(null)
+      if (isNetworkFailure(error)) {
+        await queueOfflineSignature()
       } else {
         toast.error('Error al procesar la firma.')
       }

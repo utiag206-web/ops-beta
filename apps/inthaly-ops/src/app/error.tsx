@@ -63,7 +63,16 @@ export default function GlobalError({
     window.location.replace('/dashboard')
   }
 
-  const isEffectiveOffline = isOffline || (typeof navigator !== 'undefined' && !navigator.onLine)
+  const isEffectiveOffline = Boolean(
+    isOffline || 
+    (typeof navigator !== 'undefined' && !navigator.onLine) ||
+    error?.message?.includes('Failed to fetch') ||
+    error?.message?.includes('NetworkError') ||
+    error?.message?.includes('Offline') ||
+    error?.message?.includes('offline') ||
+    error?.message?.includes('Load failed') ||
+    (error?.name === 'TypeError' && error?.message?.includes('fetch'))
+  )
 
   return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">

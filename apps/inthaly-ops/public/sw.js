@@ -2,7 +2,7 @@
 // Universal Offline Navigation, Static Asset Pre-caching & Sanitized Cache-API Match Architecture
 
 const CACHE_PREFIX = 'inthaly-ops'
-const CACHE_VERSION = 'v1.4.4'
+const CACHE_VERSION = 'v1.4.5'
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`
 const PAGES_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`
 const RSC_CACHE = `${CACHE_PREFIX}-rsc-${CACHE_VERSION}`
@@ -21,13 +21,17 @@ const PRECACHE_ASSETS = [
   '/apple-touch-icon.png',
 ]
 
-// Sanitizer helper: Removes Vary header to ensure Cache API matches offline requests reliably
+// Sanitizer helper: Removes Vary header and guarantees Content-Type to ensure Cache API matches offline requests reliably
 async function cleanResponseForCache(response) {
   const blob = await response.clone().blob()
   const headers = new Headers(response.headers)
   headers.delete('vary')
   headers.delete('Vary')
   headers.set('Cache-Control', 'public, max-age=31536000')
+  const contentType = response.headers.get('content-type')
+  if (contentType) {
+    headers.set('content-type', contentType)
+  }
   return new Response(blob, {
     status: response.status,
     statusText: response.statusText,
@@ -169,6 +173,11 @@ self.addEventListener('fetch', (event) => {
   if (isRsc) {
     event.respondWith(
       (async () => {
+        const cleanUrl = new URL(request.url)
+        cleanUrl.search = ''
+        const cleanHref = cleanUrl.href
+        const cleanPath = cleanUrl.pathname
+
         try {
           const networkResponse = await fetch(request)
           if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
@@ -176,6 +185,8 @@ self.addEventListener('fetch', (event) => {
             event.waitUntil(
               caches.open(RSC_CACHE)
                 .then((cache) => cleanResponseForCache(responseToCache).then((sanitized) => Promise.all([
+                  cache.put(cleanHref, sanitized.clone()),
+                  cache.put(cleanPath, sanitized.clone()),
                   cache.put(url.pathname, sanitized.clone()),
                   cache.put(request, sanitized)
                 ])))
@@ -185,8 +196,10 @@ self.addEventListener('fetch', (event) => {
           return networkResponse
         } catch (err) {
           const cache = await caches.open(RSC_CACHE)
-          const cached = (await cache.match(url.pathname, { ignoreSearch: true, ignoreVary: true })) ||
-                         (await cache.match(request, { ignoreSearch: true, ignoreVary: true }))
+          const cached = (await cache.match(request, { ignoreSearch: true, ignoreVary: true })) ||
+                         (await cache.match(cleanHref, { ignoreSearch: true, ignoreVary: true })) ||
+                         (await cache.match(cleanPath, { ignoreSearch: true, ignoreVary: true })) ||
+                         (await cache.match(url.pathname, { ignoreSearch: true, ignoreVary: true }))
           if (cached) {
             return cached
           }
@@ -227,6 +240,11 @@ self.addEventListener('fetch', (event) => {
   if (isHtml) {
     event.respondWith(
       (async () => {
+        const cleanUrl = new URL(request.url)
+        cleanUrl.search = ''
+        const cleanHref = cleanUrl.href
+        const cleanPath = cleanUrl.pathname
+
         try {
           const networkResponse = await fetch(request)
           if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
@@ -234,6 +252,8 @@ self.addEventListener('fetch', (event) => {
             event.waitUntil(
               caches.open(PAGES_CACHE)
                 .then((cache) => cleanResponseForCache(responseToCache).then((sanitized) => Promise.all([
+                  cache.put(cleanHref, sanitized.clone()),
+                  cache.put(cleanPath, sanitized.clone()),
                   cache.put(url.pathname, sanitized.clone()),
                   cache.put(request, sanitized)
                 ])))
@@ -243,9 +263,11 @@ self.addEventListener('fetch', (event) => {
           return networkResponse
         } catch (err) {
           const cache = await caches.open(PAGES_CACHE)
-          // 1. Exact match on requested route
-          let cachedPage = (await cache.match(url.pathname, { ignoreSearch: true, ignoreVary: true })) ||
-                           (await cache.match(request, { ignoreSearch: true, ignoreVary: true }))
+          // 1. Exact or normalized match on requested route
+          let cachedPage = (await cache.match(request, { ignoreSearch: true, ignoreVary: true })) ||
+                           (await cache.match(cleanHref, { ignoreSearch: true, ignoreVary: true })) ||
+                           (await cache.match(cleanPath, { ignoreSearch: true, ignoreVary: true })) ||
+                           (await cache.match(url.pathname, { ignoreSearch: true, ignoreVary: true }))
           if (cachedPage) {
             return cachedPage
           }

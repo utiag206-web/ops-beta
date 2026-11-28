@@ -71,14 +71,8 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
         const runPrewarm = () => {
           import('@/lib/prewarm-routes').then(m => m.warmApplicationRoutes()).catch(() => {})
         }
-        const schedulePrewarm = () => {
-          if ('requestIdleCallback' in window) {
-            ;(window as any).requestIdleCallback(runPrewarm, { timeout: 6000 })
-          } else {
-            prewarmTimer = setTimeout(runPrewarm, 3000)
-          }
-        }
-        prewarmTimer = setTimeout(schedulePrewarm, 2500)
+        // Iniciar precarga veloz de módulos críticos tras 800ms de montaje para disponibilidad inmediata offline
+        prewarmTimer = setTimeout(runPrewarm, 800)
       }
 
       if ('serviceWorker' in navigator) {

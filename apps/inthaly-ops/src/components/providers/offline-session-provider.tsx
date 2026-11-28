@@ -102,8 +102,8 @@ export function OfflineSessionProvider({
         console.warn('[OFFLINE_SESSION] Could not save offline snapshot:', err)
       })
 
-      //Nota: warmApplicationRoutes() ya es planificado con retraso cortés en OfflineProvider.
-      // Evitamos dispararlo duplicado inmediatamente aquí para no competir con la carga inicial del dashboard.
+      // Precargar rutas críticas y el portal de trabajadores de la empresa activa
+      warmApplicationRoutes(false, initialUser.companies?.slug)
     }
 
     // B. OFFLINE / FALLBACK: Recover session from IndexedDB if initialUser is missing or network is down

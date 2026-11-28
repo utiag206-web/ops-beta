@@ -1,5 +1,6 @@
 // INTHALY OPS - Comprehensive Route & Static Asset Pre-warmer for Universal Offline Navigation
 // Pre-caches HTML documents, RSC Flight streams, and all client-side JavaScript/CSS chunks.
+import { getOfflineSession } from '@/lib/offline-sync'
 
 export const APP_ROUTES = [
   // 1. Centro de Control y Módulos Operativos Críticos (Prioridad 1)
@@ -64,9 +65,9 @@ export const APP_ROUTES = [
 const CRITICAL_OFFLINE_ROUTES = [
   '/offline',
   '/dashboard',
-  '/workers',
-  '/attendance',
   '/tareo',
+  '/attendance',
+  '/workers',
   '/requerimientos',
   '/caja-chica',
   '/inventory/stock',
@@ -77,7 +78,7 @@ const CRITICAL_OFFLINE_ROUTES = [
 let isPrewarmingRunning = false
 let isPrewarmingComplete = false
 
-export async function warmApplicationRoutes(force = false) {
+export async function warmApplicationRoutes(force = false, companySlug?: string) {
   if (typeof window === 'undefined') return
   if (!navigator.onLine) return
   if (isPrewarmingRunning) return
@@ -102,17 +103,35 @@ export async function warmApplicationRoutes(force = false) {
 
   isPrewarmingRunning = true
   try {
-    // 1. Prewarm primary offline shell
+    // 1. Resolve company slug for Worker Portal prewarming
+    let activeSlug = companySlug
+    if (!activeSlug) {
+      try {
+        const session = await getOfflineSession()
+        if (session?.company_slug) {
+          activeSlug = session.company_slug
+        }
+      } catch (_) {}
+    }
+
+    const routesToWarm = [...CRITICAL_OFFLINE_ROUTES]
+    if (activeSlug) {
+      const workerPortalRoute = `/w/${activeSlug}`
+      if (!routesToWarm.includes(workerPortalRoute)) {
+        routesToWarm.push(workerPortalRoute)
+      }
+    }
+
+    // 2. Prewarm primary offline shell immediately
     await fetch('/offline', { headers: { 'Accept': 'text/html' } }).catch(() => {})
 
-    // 2. Prewarm critical operational modules sequentially in idle without flooding server
-    for (const route of CRITICAL_OFFLINE_ROUTES) {
-      if (route === p) continue // Already loaded in current view
+    // 3. Helper to warm a single route (HTML + RSC + linked scripts)
+    const warmSingleRoute = async (route: string) => {
+      if (route === p) return
       try {
-        // Fetch both HTML document and RSC payload so route is fully navigable offline
         const [htmlRes] = await Promise.all([
           fetch(route, { headers: { 'Accept': 'text/html' } }),
-          fetch(route, { headers: { 'RSC': '1' } }).catch(() => null)
+          fetch(route, { headers: { 'RSC': '1', 'Accept': 'text/x-component' } }).catch(() => null)
         ])
 
         if (htmlRes && htmlRes.ok) {
@@ -126,11 +145,15 @@ export async function warmApplicationRoutes(force = false) {
             }
           }
         }
-        // Polite delay between routes to avoid competing with user interactions
-        await new Promise(resolve => setTimeout(resolve, 250))
       } catch (_) {
-        // Soft fail per route, continue warming others
+        // Soft fail per route
       }
+    }
+
+    // 4. Warm critical modules in parallel batches of 2 to populate cache swiftly without blocking
+    for (let i = 0; i < routesToWarm.length; i += 2) {
+      const batch = routesToWarm.slice(i, i + 2)
+      await Promise.allSettled(batch.map(route => warmSingleRoute(route)))
     }
   } catch (_) {
   } finally {
