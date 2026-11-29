@@ -2,7 +2,7 @@
 // Universal Offline Navigation, Static Asset Pre-caching & Sanitized Cache-API Match Architecture
 
 const CACHE_PREFIX = 'inthaly-ops'
-const CACHE_VERSION = 'v1.5.0'
+const CACHE_VERSION = 'v1.5.1'
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`
 const PAGES_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`
 const RSC_CACHE = `${CACHE_PREFIX}-rsc-${CACHE_VERSION}`
@@ -217,12 +217,9 @@ self.addEventListener('fetch', (event) => {
           if (cached) {
             return cached
           }
-          // Fallback to cached offline RSC stream or dashboard
-          const staticCache = await caches.open(STATIC_CACHE)
-          const fallbackRsc = (await cache.match('/offline', { ignoreSearch: true, ignoreVary: true })) ||
-                              (await cache.match(new URL('/offline', self.location.origin).href, { ignoreSearch: true, ignoreVary: true })) ||
-                              (await cache.match('/dashboard', { ignoreSearch: true, ignoreVary: true })) ||
-                              (await staticCache.match('/offline'))
+          // Fallback to cached dashboard (always stay within real operational app, never kick to /offline)
+          const fallbackRsc = (await cache.match('/dashboard', { ignoreSearch: true, ignoreVary: true })) ||
+                              (await cache.match(new URL('/dashboard', self.location.origin).href, { ignoreSearch: true, ignoreVary: true }))
           if (fallbackRsc) {
             return fallbackRsc
           }

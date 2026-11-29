@@ -156,7 +156,9 @@ export async function warmApplicationRoutes(force = false, companySlug?: string 
     // 2. Prewarm primary offline shell immediately
     await fetch('/offline', { headers: { 'Accept': 'text/html' } }).catch(() => {})
 
-    // 3. Helper to warm a single route (HTML + RSC + linked scripts)
+    // 3. Helper to warm routes swiftly with global deduplicated chunk caching
+    const uniqueChunks = new Set<string>()
+
     const warmSingleRoute = async (route: string) => {
       if (route === p) return
       try {
@@ -167,13 +169,9 @@ export async function warmApplicationRoutes(force = false, companySlug?: string 
 
         if (htmlRes && htmlRes.ok) {
           const htmlText = await htmlRes.text()
-          const chunkMatches = Array.from(new Set(htmlText.match(/\/_next\/static\/(?:chunks|css)\/[a-zA-Z0-9_\-\.\/]+\.(?:js|css)/g) || []))
-          if (chunkMatches.length > 0) {
-            // Pre-cache runtime scripts/styles in batches of 4
-            for (let i = 0; i < chunkMatches.length; i += 4) {
-              const batch = chunkMatches.slice(i, i + 4)
-              await Promise.allSettled(batch.map(chunk => fetch(chunk).catch(() => null)))
-            }
+          const chunkMatches = htmlText.match(/\/_next\/static\/(?:chunks|css)\/[a-zA-Z0-9_\-\.\/]+\.(?:js|css)/g) || []
+          for (const c of chunkMatches) {
+            uniqueChunks.add(c)
           }
         }
       } catch (_) {
@@ -181,10 +179,17 @@ export async function warmApplicationRoutes(force = false, companySlug?: string 
       }
     }
 
-    // 4. Warm critical modules in parallel batches of 2 to populate cache swiftly without blocking
-    for (let i = 0; i < routesToWarm.length; i += 2) {
-      const batch = routesToWarm.slice(i, i + 2)
+    // 4. Warm all operational routes in parallel batches of 6 for ultra-fast population (1-2 seconds)
+    for (let i = 0; i < routesToWarm.length; i += 6) {
+      const batch = routesToWarm.slice(i, i + 6)
       await Promise.allSettled(batch.map(route => warmSingleRoute(route)))
+    }
+
+    // 5. Pre-cache all unique deduplicated scripts/styles in fast batches of 8
+    const chunksArray = Array.from(uniqueChunks)
+    for (let i = 0; i < chunksArray.length; i += 8) {
+      const batch = chunksArray.slice(i, i + 8)
+      await Promise.allSettled(batch.map(chunk => fetch(chunk).catch(() => null)))
     }
   } catch (_) {
   } finally {

@@ -71,8 +71,8 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
         const runPrewarm = () => {
           import('@/lib/prewarm-routes').then(m => m.warmApplicationRoutes()).catch(() => {})
         }
-        // Iniciar precarga veloz de módulos críticos tras 800ms de montaje para disponibilidad inmediata offline
-        prewarmTimer = setTimeout(runPrewarm, 800)
+        // Iniciar precarga inmediata de todas las secciones tras 100ms
+        prewarmTimer = setTimeout(runPrewarm, 100)
       }
 
       if ('serviceWorker' in navigator) {
@@ -82,6 +82,12 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
             regs.forEach(r => r.unregister())
           }).catch(() => {})
         } else {
+          navigator.serviceWorker.ready.then(() => {
+            if (!isPublicOrAuthPath(window.location.pathname)) {
+              import('@/lib/prewarm-routes').then(m => m.warmApplicationRoutes(true)).catch(() => {})
+            }
+          }).catch(() => {})
+
           const registerSW = () => {
             navigator.serviceWorker
               .register('/sw.js')
