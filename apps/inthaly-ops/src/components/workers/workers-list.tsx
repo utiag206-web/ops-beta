@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { AddWorkerModal } from '@/components/workers/add-worker-modal'
 import { EditWorkerModal } from '@/components/workers/edit-worker-modal'
 import { deleteWorker, reactivateWorker, getWorkers, exportWorkersAllData } from '@/app/(main)/workers/actions'
-import { Search, UserMinus, UserCheck, Edit2, Trash2, Loader2, User, Folder, Upload, Plus, Filter, Download, CheckCircle2, Clock, WifiOff } from 'lucide-react'
+import { Search, UserMinus, UserCheck, Edit2, Trash2, Loader2, User, Users, Folder, Upload, Plus, Filter, Download, CheckCircle2, Clock, WifiOff } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -182,39 +182,44 @@ export function WorkersList({ workers, canManage = false }: { workers: Worker[],
 
   return (
     <div className="space-y-3.5 sm:space-y-4">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-4 sm:p-5 rounded-xl border border-slate-100 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-800 tracking-tight">Gestión de Personal</h1>
-            {isOfflineData && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                <WifiOff size={12} />
-                Caché Offline
-              </span>
-            )}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs">
+        <div className="flex items-center gap-3 text-left w-full md:w-auto">
+          <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-blue-100/60">
+            <Users size={20} />
           </div>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">Listado maestro de {term('worker.plural', 'trabajadores').toLowerCase()} y colaboradores.</p>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">Gestión de Personal</h1>
+              {isOfflineData && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                  <WifiOff size={12} />
+                  Caché Offline
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-500 font-medium mt-0.5">Listado maestro de {term('worker.plural', 'trabajadores').toLowerCase()} y colaboradores.</p>
+          </div>
         </div>
         {canManage && (
           <div className="flex items-center gap-2">
             <button 
               onClick={handleExportExcel}
               disabled={isExporting}
-              className="flex-1 md:flex-none flex items-center justify-center gap-1.5 bg-white border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-xs active:scale-95 disabled:opacity-50"
+              className="flex-1 md:flex-none h-9 px-3.5 rounded-xl font-bold text-xs border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center justify-center gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
             >
               {isExporting ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
               <span>Exportar</span>
             </button>
             <Link 
               href="/workers/import"
-              className="flex-1 md:flex-none flex items-center justify-center gap-1.5 bg-white border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-slate-50 transition-all shadow-xs active:scale-95"
+              className="flex-1 md:flex-none h-9 px-3.5 rounded-xl font-bold text-xs border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center justify-center gap-1.5 shadow-2xs transition-all active:scale-95 cursor-pointer"
             >
               <Upload size={15} />
               <span>Importar</span>
             </Link>
             <button 
               onClick={() => setIsAddModalOpen(true)}
-              className="flex-1 md:flex-none flex items-center justify-center gap-1.5 bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-blue-700 transition-all shadow-sm shadow-blue-200 active:scale-95"
+              className="flex-1 md:flex-none h-9 px-4 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center justify-center gap-1.5 shadow-xs shadow-blue-200 transition-all active:scale-95 cursor-pointer"
             >
               <Plus size={15} />
               <span>Nuevo</span>

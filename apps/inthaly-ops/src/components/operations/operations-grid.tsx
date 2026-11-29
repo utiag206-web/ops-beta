@@ -364,14 +364,14 @@ export default function OperationsDataGrid({
  return (
  <div className="space-y-4">
  {/* Visual Header - Light Corporate Premium style */}
- <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white text-slate-800 p-6 rounded-[2rem] border border-slate-200 shadow-sm relative overflow-hidden">
+ <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 bg-white text-slate-800 p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs relative overflow-hidden">
  <div className="absolute right-0 top-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
  <div className="flex items-center gap-4 relative">
- <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shadow-sm">
- <FileSpreadsheet className="w-8 h-8 text-blue-600 animate-pulse" />
+ <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100/60 flex items-center justify-center shadow-2xs shrink-0">
+ <FileSpreadsheet size={20} className="text-blue-600" />
  </div>
  <div>
- <h1 className="text-2xl font-black tracking-tight text-slate-800">
+ <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-800 leading-snug">
  {title}
  </h1>
  <p className="text-slate-500 font-medium text-xs mt-0.5">{subtitle}</p>
@@ -416,7 +416,7 @@ export default function OperationsDataGrid({
  <div className="flex items-center gap-2">
  <button 
  onClick={handleOpenCreateModal}
- className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs tracking-normal transition-all shadow-sm active:scale-95 border border-blue-500/10"
+ className="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs inline-flex items-center justify-center gap-2 shadow-xs shadow-blue-200 transition-all active:scale-95 cursor-pointer"
  >
  <Plus size={14} />
  Fila Nueva

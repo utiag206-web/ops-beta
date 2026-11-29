@@ -115,7 +115,7 @@ const navGroups: NavGroupDef[] = [
     label: 'Servicios al Personal',
     items: [
       { name: 'Gestión Documental', href: '/documents', icon: FileText, module: 'documents', capability: 'documents' },
-      { name: 'Clínica / Salud Ocupacional', href: '/servicios/salud-ocupacional', icon: Activity, module: 'documents', capability: 'salud_ocupacional' },
+      { name: 'Salud Ocupacional', href: '/servicios/salud-ocupacional', icon: Activity, module: 'documents', capability: 'salud_ocupacional' },
       { name: 'Bienestar Social', href: '/servicios/bienestar-social', icon: HeartHandshake, module: 'documents', capability: 'bienestar_social' },
       { name: 'Control de EPP', href: '/ppe', icon: Shield, module: 'ppe', capability: 'soma' },
       { name: 'Control de Campamento', href: '/camp', icon: Bed, module: 'camp', capability: 'workers' },
@@ -688,8 +688,8 @@ export function Sidebar() {
                           </span>
                         )}
                         {isComingSoon && (
-                          <span className="ml-auto text-[9px] font-semibold px-1.5 py-0.2 rounded-sm bg-amber-500/15 text-amber-300 border border-amber-500/25 shrink-0">
-                            Próximamente
+                          <span className="ml-auto text-[9px] font-semibold px-1.5 py-0.5 rounded-sm bg-amber-500/15 text-amber-300 border border-amber-500/25 shrink-0">
+                            Pronto
                           </span>
                         )}
                       </Link>

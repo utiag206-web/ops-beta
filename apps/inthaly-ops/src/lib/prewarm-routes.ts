@@ -72,7 +72,24 @@ const CRITICAL_OFFLINE_ROUTES = [
   '/caja-chica',
   '/inventory/stock',
   '/operaciones/planta',
-  '/mecanica'
+  '/operaciones/produccion',
+  '/operaciones/maderas',
+  '/mecanica',
+  '/mecanica/checklists',
+  '/mecanica/mantenimiento-vehiculos',
+  '/mecanica/herramientas',
+  '/mecanica/equipos-mina',
+  '/soma/hsec',
+  '/soma/charlas',
+  '/soma/capacitaciones',
+  '/documents',
+  '/bonuses',
+  '/ppe',
+  '/camp',
+  '/assets',
+  '/movements',
+  '/inventory/products',
+  '/reports/export-center'
 ]
 
 let isPrewarmingRunning = false
@@ -127,7 +144,8 @@ export async function warmApplicationRoutes(force = false, companySlug?: string 
       }
     }
 
-    const routesToWarm = [...CRITICAL_OFFLINE_ROUTES]
+    // Precarga integral del 100% de secciones operativas de Inthaly Ops
+    const routesToWarm = Array.from(new Set([...APP_ROUTES]))
     for (const slug of companySlugs) {
       const workerPortalRoute = `/w/${slug}`
       if (!routesToWarm.includes(workerPortalRoute)) {

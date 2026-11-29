@@ -481,18 +481,18 @@ export function MaintenanceView({
   const anuladosCount = items.filter(i => i.status === 'anulado').length
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-12">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 bg-white p-5 sm:p-7 rounded-2xl sm:rounded-[2rem] shadow-sm border border-slate-100">
-        <div className="flex items-center gap-4 sm:gap-5">
-          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 text-blue-600 rounded-2xl sm:rounded-[2rem] flex items-center justify-center shadow-sm shrink-0">
-            <Wrench size={26} className="sm:w-8 sm:h-8" />
+    <div className="space-y-3.5 sm:space-y-4 pb-8">
+      {/* Header Compacto Empresarial */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+        <div className="flex items-center gap-3 text-left w-full md:w-auto">
+          <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-blue-100/60">
+            <Wrench size={20} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-800 tracking-tight leading-tight">
+            <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
               {title}
             </h1>
-            <p className="text-slate-500 font-medium text-xs sm:text-sm mt-0.5 sm:mt-1">
+            <p className="text-slate-500 font-medium text-xs">
               {subtitle}
             </p>
           </div>
@@ -501,9 +501,9 @@ export function MaintenanceView({
         {canCreate && (
           <button 
             onClick={handleOpenCreate}
-            className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-5 sm:px-7 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-100 active:scale-95 text-xs sm:text-sm cursor-pointer"
+            className="w-full md:w-auto h-9 bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-xl font-bold transition-all inline-flex items-center justify-center gap-2 shadow-xs active:scale-95 text-xs cursor-pointer"
           >
-            <Plus size={18} strokeWidth={2.5} />
+            <Plus size={16} strokeWidth={2.5} />
             <span>Registrar Mantenimiento</span>
           </button>
         )}
@@ -511,85 +511,51 @@ export function MaintenanceView({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Wrench size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/60">
+            <Wrench size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Total Órdenes</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{activeItems.length}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Total Órdenes</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{activeItems.length}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/60">
+            <CheckCircle2 size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Completados</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{completedCount}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Completados</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{completedCount}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Clock size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/60">
+            <Clock size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">En Proceso / Pend.</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{pendingCount}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">En Proceso / Pend.</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{pendingCount}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <DollarSign size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/60">
+            <DollarSign size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Costo Acumulado</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">S/ {totalCost.toFixed(2)}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Costo Acumulado</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">S/ {totalCost.toFixed(2)}</p>
           </div>
         </div>
-      </div>
-
-      
-      {/* Category Navigation Tabs: Links directos a cada submódulo */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {[
-          { id: 'vehiculo', label: 'Vehículos y Transporte', icon: Truck, href: '/mecanica/mantenimiento-vehiculos', count: categoryCounts?.vehiculo ?? activeItems.filter(i => ['vehiculo', 'vehiculo_liviano', 'vehiculo_pesado'].includes(i.equipment_type || '')).length },
-          { id: 'equipo_mina', label: 'Maquinaria Pesada / Mina', icon: Hammer, href: '/mecanica/equipos-mina', count: categoryCounts?.equipo_mina ?? activeItems.filter(i => i.equipment_type === 'equipo_mina' || (!i.equipment_type && !['vehiculo', 'compresora', 'generador'].includes(i.equipment_type || ''))).length },
-          { id: 'generador', label: 'Generador Eléctrico', icon: Activity, href: '/mecanica/generador-mantenimiento', count: categoryCounts?.generador ?? activeItems.filter(i => i.equipment_type === 'generador').length },
-          { id: 'compresora', label: 'Compresora de Aire', icon: Cpu, href: '/mecanica/compresora-mantenimiento', count: categoryCounts?.compresora ?? activeItems.filter(i => i.equipment_type === 'compresora').length },
-        ].map((cat) => {
-          const Icon = cat.icon
-          const isActive = equipmentType === cat.id
-          return (
-            <Link
-              key={cat.id}
-              href={cat.href}
-              prefetch={false}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs whitespace-nowrap transition-all cursor-pointer ${
-                isActive 
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' 
-                  : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/70 hover:border-slate-300'
-              }`}
-            >
-              <Icon size={14} className={isActive ? 'text-white' : 'text-slate-400'} />
-              <span>{cat.label}</span>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
-                isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-              }`}>
-                {cat.count}
-              </span>
-            </Link>
-          )
-        })}
       </div>
 
       {/* Main Content Area */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
         {/* Filters and Search Bar */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 bg-slate-50/40">
+        <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-slate-50/40">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input 

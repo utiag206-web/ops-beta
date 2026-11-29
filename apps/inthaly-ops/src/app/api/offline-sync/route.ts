@@ -11,6 +11,28 @@ import { requerimientosSyncHandler } from '@/lib/sync-handlers/requerimientos-sy
 import { tareoSyncHandler } from '@/lib/sync-handlers/tareo-sync'
 import { workersSyncHandler } from '@/lib/sync-handlers/workers-sync'
 
+export async function HEAD() {
+  return new NextResponse(null, {
+    status: 200,
+    headers: {
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'X-Inthaly-Status': 'online'
+    }
+  })
+}
+
+export async function GET() {
+  return NextResponse.json(
+    { status: 'online', timestamp: new Date().toISOString() },
+    {
+      status: 200,
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate'
+      }
+    }
+  )
+}
+
 export async function POST(request: Request) {
   try {
     const { entity, action, payload } = await request.json()

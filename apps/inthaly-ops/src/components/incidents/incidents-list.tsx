@@ -94,32 +94,33 @@ export function IncidentsList({ initialData = [], user, forcedCategory }: { init
  })
 
  return (
- <div className="space-y-8 pb-12">
+ <div className="space-y-3.5 sm:space-y-4 pb-8">
  {/* ... (existing UI remains identical) ... */}
- <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
- <div>
- <h1 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-3">
- <div className="bg-orange-100 p-2 rounded-xl">
- <AlertCircle className="text-orange-600" size={24} />
- </div>
- {forcedCategory === 'soma' ? 'Incidentes SOMA' : 'Reporte de Incidencias'}
- </h1>
- <p className="text-slate-500 font-medium text-sm mt-1">
- {forcedCategory === 'soma' 
- ? 'Control de seguridad, salud y medio ambiente.' 
- : 'Control de anomalías y eventos en campo.'}
- </p>
- </div>
- {!isWorker && (
- <button 
- onClick={() => setIsModalOpen(true)}
- className="w-full md:w-auto bg-orange-600 hover:bg-orange-700 text-white px-5 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm active:scale-95"
- >
- <Activity size={20} strokeWidth={3} />
- <span>Reportar Incidencia</span>
- </button>
- )}
- </div>
+  {/* Header Compacto Empresarial */}
+  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+    <div className="flex items-center gap-3 text-left w-full md:w-auto">
+      <div className="w-10 h-10 bg-orange-50 text-orange-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-orange-100/60">
+        <AlertCircle size={20} />
+      </div>
+      <div>
+        <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
+          {forcedCategory === 'soma' ? 'Incidentes SOMA' : 'Reporte de Incidencias'}
+        </h1>
+        <p className="text-slate-500 font-medium text-xs">
+          {forcedCategory === 'soma' ? 'Control de seguridad, salud y medio ambiente.' : 'Control de anomalías y eventos en campo.'}
+        </p>
+      </div>
+    </div>
+    {!isWorker && (
+      <button 
+        onClick={() => setIsModalOpen(true)}
+        className="w-full md:w-auto h-9 bg-orange-600 hover:bg-orange-700 text-white px-4 rounded-xl font-bold transition-all inline-flex items-center justify-center gap-2 shadow-xs active:scale-95 text-xs cursor-pointer"
+      >
+        <Plus size={16} strokeWidth={2.5} />
+        <span>Nueva Incidencia</span>
+      </button>
+    )}
+  </div>
 
  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
  <div className="md:col-span-2 relative">
@@ -168,13 +169,13 @@ export function IncidentsList({ initialData = [], user, forcedCategory }: { init
  <table className="w-full text-left">
  <thead>
  <tr className="bg-slate-50/50 border-b border-slate-100">
- <th className="py-5 px-8 text-[11px] font-black text-slate-400 tracking-tight">Código</th>
- <th className="py-5 text-[11px] font-black text-slate-400 tracking-tight">Ubicación / Área</th>
- <th className="py-5 text-[11px] font-black text-slate-400 tracking-tight">Descripción</th>
- <th className="py-5 text-[11px] font-black text-slate-400 tracking-tight text-center">Severidad</th>
- <th className="py-5 text-[11px] font-black text-slate-400 tracking-tight text-center">Estado</th>
- <th className="py-5 text-[11px] font-black text-slate-400 tracking-tight text-right">Fecha / Hora</th>
- <th className="py-5 px-8 text-[11px] font-black text-slate-400 tracking-tight text-right">Acciones</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight">Código</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight">Ubicación / Área</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight">Descripción</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight text-center">Severidad</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight text-center">Estado</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight text-right">Fecha / Hora</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight text-right">Acciones</th>
  </tr>
  </thead>
  <tbody className="divide-y divide-slate-50">
@@ -196,7 +197,7 @@ export function IncidentsList({ initialData = [], user, forcedCategory }: { init
 
  return (
  <tr key={inc.id} onClick={() => setSelectedIncident(inc)} className="hover:bg-slate-50/50 transition-colors group cursor-pointer">
- <td className="py-6 px-8">
+ <td className="px-4 py-2.5">
  <div className="flex items-center gap-2">
  <div className="bg-slate-100 p-2 rounded-lg group-hover:bg-white transition-colors">
  <Hash className="text-slate-400" size={14} />
@@ -204,10 +205,10 @@ export function IncidentsList({ initialData = [], user, forcedCategory }: { init
  <span className="text-[11px] font-black text-orange-600 tracking-tight">#{inc.id.slice(0, 8)}</span>
  </div>
  </td>
- <td className="py-6">
+ <td className="px-4 py-2.5">
  <p className="text-sm font-black text-slate-800 tracking-tight">{inc.area_location || 'General'}</p>
  </td>
- <td className="py-6">
+ <td className="px-4 py-2.5">
  <div className="max-w-xs">
  <p className="text-sm font-bold text-slate-600 leading-snug line-clamp-2">{inc.description}</p>
  <div className="flex items-center gap-2 mt-1.5 opacity-60">
@@ -229,23 +230,23 @@ export function IncidentsList({ initialData = [], user, forcedCategory }: { init
  )}
  </div>
  </td>
- <td className="py-6 text-center">
+ <td className="px-4 py-2.5 text-center">
  <span className={`text-[10px] font-black px-3 py-1 rounded-lg border shadow-sm ${getSeverityStyle(inc.severity)}`}>
  {inc.severity}
  </span>
  </td>
- <td className="py-6 text-center">
+ <td className="px-4 py-2.5 text-center">
  <span className={`text-[10px] font-black px-3 py-1 rounded-lg border shadow-sm ${
  inc.status === 'abierta' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-slate-50 text-slate-400'
  }`}>
  {inc.status}
  </span>
  </td>
- <td className="py-6 text-right">
+ <td className="px-4 py-2.5 text-right">
  <p className="text-sm font-black text-slate-800 tracking-tight">{new Date(inc.created_at).toLocaleDateString()}</p>
  <p className="text-[10px] font-bold text-slate-400 tracking-tight">{new Date(inc.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
  </td>
- <td className="py-6 px-8 text-right">
+ <td className="px-4 py-2.5 text-right">
  <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
  <button 
  onClick={() => setSelectedIncident(inc)}
@@ -356,7 +357,7 @@ function IncidentDetailModal({ isOpen, onClose, incident }: { isOpen: boolean, o
  <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
  <div className="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100 animate-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
  {/* Header */}
- <div className="px-8 py-6 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+ <div className="px-8 px-4 py-2.5 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
  <div>
  <h2 className="text-2xl font-black text-slate-800 tracking-tight">Detalle de Incidencia</h2>
  <p className="text-slate-400 text-[10px] font-bold tracking-tight">Reporte detallado del evento.</p>

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { 
   Search, ChevronLeft, ChevronRight, Check, Download, Users, 
   UserCheck, UserX, Clock, TrendingUp, AlertTriangle, ShieldCheck, Zap,
-  X, LogIn, LogOut, Utensils, CheckCircle2, MapPin, Info
+  X, LogIn, LogOut, Utensils, CheckCircle2, MapPin, Info, CalendarCheck
 } from 'lucide-react'
 import { 
   getTareoRecords, upsertTareoRecord,
@@ -515,14 +515,15 @@ export default function TareoClient({ initialCycles, workers: propWorkers, userR
   return (
     <div className="space-y-5">
       {/* HEADER PRINCIPAL */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black text-slate-800 tracking-tight">Centro de Control de Tareo y Productividad</h1>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs">
+        <div className="flex items-center gap-3 text-left w-full md:w-auto">
+          <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-blue-100/60">
+            <CalendarCheck size={20} />
           </div>
-          <p className="text-slate-500 font-medium text-xs sm:text-sm mt-0.5">
-            Cálculo automatizado en tiempo real sincronizado con la Configuración de Empresa.
-          </p>
+          <div>
+            <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">Centro de Control de Tareo y Productividad</h1>
+            <p className="text-slate-500 font-medium text-xs mt-0.5">Cálculo automatizado en tiempo real sincronizado con la Configuración de Empresa.</p>
+          </div>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -551,7 +552,7 @@ export default function TareoClient({ initialCycles, workers: propWorkers, userR
 
           <button
             onClick={handleExportExcel}
-            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition-all shadow-sm active:scale-95"
+            className="h-9 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl inline-flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 cursor-pointer"
           >
             <Download size={15} />
             <span>Exportar Excel</span>

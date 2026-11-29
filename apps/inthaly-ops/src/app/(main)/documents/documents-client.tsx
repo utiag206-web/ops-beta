@@ -96,25 +96,32 @@ export default function DocumentsClient({ initialDocuments, workers, userRole }:
  }
 
  return (
- <div className="space-y-8">
- <div className="flex justify-between items-center">
- <div>
- <h1 className="text-3xl font-black text-slate-800 tracking-tight">Documentos y Vencimientos</h1>
- <p className="text-slate-500 font-medium">Registro y control de documentos de trabajadores.</p>
- </div>
- {(userRole === 'admin' || userRole === 'company_admin' || userRole === 'super_admin' || userRole === 'superadmin') && (
- <button 
- onClick={() => setShowForm(!showForm)}
- className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 transition-all shadow-lg"
- >
- <Plus size={20} />
- Nuevo Documento
- </button>
- )}
- </div>
+ <div className="space-y-3.5 sm:space-y-4">
+ <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+    <div className="flex items-center gap-3 text-left w-full md:w-auto">
+      <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-blue-100/60">
+        <FileText size={20} />
+      </div>
+      <div>
+        <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
+          Documentos y Vencimientos
+        </h1>
+        <p className="text-slate-500 font-medium text-xs">Registro y control de documentos y certificaciones laborales.</p>
+      </div>
+    </div>
+    {(userRole === 'admin' || userRole === 'company_admin' || userRole === 'super_admin' || userRole === 'superadmin') && (
+      <button 
+        onClick={() => setShowForm(!showForm)}
+        className="w-full md:w-auto h-9 bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-xl font-bold text-xs inline-flex items-center justify-center gap-2 shadow-xs shadow-blue-200 transition-all active:scale-95 cursor-pointer"
+      >
+        <Plus size={16} strokeWidth={2.5} />
+        <span>Nuevo Documento</span>
+      </button>
+    )}
+  </div>
 
  {showForm && (
- <div className="bg-white p-8 rounded-[2.5rem] border-2 border-blue-50 shadow-xl animate-in fade-in slide-in-from-top-4">
+ <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/40 shadow-sm animate-in fade-in slide-in-from-top-4">
  {errorMsg && (
  <div className="mb-4 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm font-semibold">
  ⚠️ {errorMsg}
@@ -123,7 +130,7 @@ export default function DocumentsClient({ initialDocuments, workers, userRole }:
  <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
  <div className="space-y-2">
  <label className="text-[10px] font-black text-slate-400 tracking-tight ml-1">Trabajador</label>
- <select required className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-bold outline-none focus:border-blue-600 text-slate-800"
+ <select required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-blue-600 text-slate-800"
  value={formData.worker_id} onChange={e => setFormData(prev => ({...prev, worker_id: e.target.value}))}>
  <option value="">Seleccionar...</option>
  {workers.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
@@ -131,12 +138,12 @@ export default function DocumentsClient({ initialDocuments, workers, userRole }:
  </div>
  <div className="space-y-2">
  <label className="text-[10px] font-black text-slate-400 tracking-tight ml-1">Nombre del Documento</label>
- <input type="text" required placeholder="Ej. EMO 2026" className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-bold outline-none focus:border-blue-600 text-slate-800"
+ <input type="text" required placeholder="Ej. EMO 2026" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-blue-600 text-slate-800"
  value={formData.name} onChange={e => setFormData(prev => ({...prev, name: e.target.value}))} />
  </div>
  <div className="space-y-2">
  <label className="text-[10px] font-black text-slate-400 tracking-tight ml-1">Tipo</label>
- <select required className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-bold outline-none focus:border-blue-600 text-slate-800"
+ <select required className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-blue-600 text-slate-800"
  value={formData.file_type} onChange={e => setFormData(prev => ({...prev, file_type: e.target.value}))}>
  <option value="">Seleccionar...</option>
  <option value="emo">Examen Médico (EMO)</option>
@@ -150,7 +157,7 @@ export default function DocumentsClient({ initialDocuments, workers, userRole }:
  </div>
  <div className="space-y-2">
  <label className="text-[10px] font-black text-slate-400 tracking-tight ml-1">Vencimiento (Opcional)</label>
- <input type="date" className="w-full bg-slate-50 border-2 border-slate-100 rounded-xl p-3 font-bold outline-none focus:border-blue-600 text-slate-800"
+ <input type="date" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium outline-none focus:border-blue-600 text-slate-800"
  value={formData.expiry_date} onChange={e => setFormData(prev => ({...prev, expiry_date: e.target.value}))} />
  </div>
  <div className="space-y-2">
@@ -169,12 +176,12 @@ export default function DocumentsClient({ initialDocuments, workers, userRole }:
  <table className="w-full text-left border-collapse">
  <thead>
  <tr className="bg-slate-50/50">
- <th className="px-8 py-5 text-[10px] font-black text-slate-400 tracking-tight">Trabajador</th>
- <th className="px-8 py-5 text-[10px] font-black text-slate-400 tracking-tight">Documento</th>
- <th className="px-8 py-5 text-[10px] font-black text-slate-400 tracking-tight">Tipo</th>
- <th className="px-8 py-5 text-[10px] font-black text-slate-400 tracking-tight">Vencimiento</th>
- <th className="px-8 py-5 text-[10px] font-black text-slate-400 tracking-tight">Estado</th>
- <th className="px-8 py-5 text-[10px] font-black text-slate-400 tracking-tight text-right">Acciones</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight">Trabajador</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight">Documento</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight">Tipo</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight">Vencimiento</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight">Estado</th>
+ <th className="px-4 py-3 text-[10px] font-black text-slate-400 tracking-tight text-right">Acciones</th>
  </tr>
  </thead>
  <tbody className="divide-y divide-slate-50">
@@ -183,30 +190,30 @@ export default function DocumentsClient({ initialDocuments, workers, userRole }:
  const Icon = status.icon
  return (
  <tr key={doc.id} className="hover:bg-slate-50/30 transition-colors">
- <td className="px-8 py-5 font-bold text-slate-800">
+ <td className="px-4 py-2.5 font-bold text-slate-800">
  {doc.worker?.name} {doc.worker?.last_name}
  </td>
- <td className="px-8 py-5">
+ <td className="px-4 py-2.5">
  <div className="flex items-center gap-2">
  <FileText size={16} className="text-slate-400" />
  <span className="font-bold text-slate-700">{doc.name}</span>
  </div>
  </td>
- <td className="px-8 py-5">
+ <td className="px-4 py-2.5">
  <span className="text-slate-600 font-semibold capitalize">{doc.file_type?.replace(/_/g, ' ')}</span>
  </td>
- <td className="px-8 py-5">
+ <td className="px-4 py-2.5">
  <div className="font-bold text-slate-700">
  {doc.expiry_date ? new Date(doc.expiry_date).toLocaleDateString('es-PE') : 'Sin vencimiento'}
  </div>
  </td>
- <td className="px-8 py-5">
+ <td className="px-4 py-2.5">
  <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black tracking-wider border ${status.color}`}>
  <Icon size={12} />
  {status.label}
  </div>
  </td>
- <td className="px-8 py-5 text-right flex items-center justify-end gap-2">
+ <td className="px-4 py-2.5 text-right flex items-center justify-end gap-2">
  {doc.file_url && (
  <a href={doc.file_url} target="_blank" rel="noreferrer" className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="Ver documento adjunto">
  <Download size={18} />

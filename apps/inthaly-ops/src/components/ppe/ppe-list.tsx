@@ -64,18 +64,18 @@ export function PPEList({ deliveries: initialDeliveries, isWorker = false }: PPE
  <table className="w-full text-left">
  <thead>
  <tr className="bg-slate-50/50 border-b border-slate-100">
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight">Colaborador</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight">Equipo / EPP</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight text-center">Fecha</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight text-center">Hora</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight text-center">Estado</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight text-right">Firma</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight">Colaborador</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight">Equipo / EPP</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight text-center">Fecha</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight text-center">Hora</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight text-center">Estado</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight text-right">Firma</th>
  </tr>
  </thead>
  <tbody className="divide-y divide-slate-50">
  {deliveries.map((delivery) => (
  <tr key={delivery.id} className="hover:bg-slate-50/50 transition-colors group">
- <td className="py-5 px-6">
+ <td className="px-4 py-2.5">
  <div className="flex items-center gap-3">
  <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
  <Shield size={16} />
@@ -87,20 +87,20 @@ export function PPEList({ deliveries: initialDeliveries, isWorker = false }: PPE
  </div>
  </div>
  </td>
- <td className="py-5 px-6">
+ <td className="px-4 py-2.5">
  <span className="text-sm font-bold text-slate-700 tracking-tight">{delivery.ppe_type}</span>
  </td>
- <td className="py-5 px-6 text-center">
+ <td className="px-4 py-2.5 text-center">
  <span className="text-sm font-bold text-slate-800">
  {new Date(delivery.delivery_date).toLocaleDateString()}
  </span>
  </td>
- <td className="py-5 px-6 text-center">
+ <td className="px-4 py-2.5 text-center">
  <span className="text-[11px] font-bold text-slate-400 tracking-tight">
  {new Date(delivery.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
  </span>
  </td>
- <td className="py-5 px-6 text-center">
+ <td className="px-4 py-2.5 text-center">
  <span className={`text-[10px] font-bold px-3 py-1 rounded-lg border shadow-sm ${
  (delivery.status === 'delivered' || delivery.status === 'signed')
  ? 'bg-emerald-50 text-emerald-700 border-emerald-100' 
@@ -109,7 +109,7 @@ export function PPEList({ deliveries: initialDeliveries, isWorker = false }: PPE
  {(delivery.status === 'delivered' || delivery.status === 'signed') ? 'Entregado' : 'Pendiente'}
  </span>
  </td>
- <td className="py-5 px-6 text-right">
+ <td className="px-4 py-2.5 text-right">
  {isWorker && delivery.status === 'pending_signature' ? (
  <button 
  onClick={() => setSigningId(delivery.id)}

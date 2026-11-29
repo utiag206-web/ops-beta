@@ -95,35 +95,38 @@ export function ProductsList({ initialProducts }: { initialProducts: Product[] }
 
  return (
  <div className="space-y-6">
- <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
- <div>
- <h1 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-3">
- <div className="bg-indigo-100 p-2 rounded-xl">
- <Box className="text-indigo-600" size={24} />
- </div>
- Catálogo de Productos
- </h1>
- <p className="text-slate-500 font-medium text-sm mt-1">Maestro de insumos e inventario base.</p>
- </div>
- {canModifyProducts && (
- <div className="flex flex-wrap gap-2 w-full md:w-auto">
- <button 
- onClick={() => router.push('/inventory/products/import')}
- className="flex-1 md:flex-none bg-white border-2 border-indigo-200 hover:bg-indigo-50 text-indigo-600 px-6 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all active:scale-95 text-sm"
- >
- <FileSpreadsheet size={18} />
- <span>Importar</span>
- </button>
- <button 
- onClick={handleNew}
- className="flex-1 md:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-100 active:scale-95 text-sm"
- >
- <Plus size={20} strokeWidth={3} />
- <span>Nuevo Producto</span>
- </button>
- </div>
- )}
- </div>
+  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+    <div className="flex items-center gap-3 text-left w-full md:w-auto">
+      <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-indigo-100/60">
+        <Box size={20} />
+      </div>
+      <div>
+        <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
+          Catálogo de Productos
+        </h1>
+        <p className="text-slate-500 font-medium text-xs">Maestro de insumos e inventario base.</p>
+      </div>
+    </div>
+    {canModifyProducts && (
+      <div className="flex flex-wrap gap-2 w-full md:w-auto">
+        <button 
+          onClick={() => router.push('/inventory/products/import')}
+          className="flex-1 md:flex-none h-9 px-3.5 rounded-xl font-bold text-xs border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-95 cursor-pointer"
+        >
+          <FileSpreadsheet size={16} />
+          <span>Importar</span>
+        </button>
+        <button 
+          onClick={handleNew}
+          className="flex-1 md:flex-none h-9 px-4 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white inline-flex items-center justify-center gap-2 shadow-xs shadow-indigo-200 transition-all active:scale-95 cursor-pointer"
+        >
+          <Plus size={16} strokeWidth={2.5} />
+          <span>Nuevo Producto</span>
+        </button>
+      </div>
+    )}
+  </div>
+
  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
  <div className="md:col-span-3 relative">
  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />

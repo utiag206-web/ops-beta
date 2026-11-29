@@ -18,14 +18,19 @@ export default async function PPEPage() {
  ])
 
  return (
- <div className="space-y-8">
- <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
- <div>
- <h1 className="text-2xl font-bold text-slate-800">Control de EPP</h1>
- <p className="text-slate-500">Gestión de Equipos de Protección Personal entregados</p>
- </div>
- {!isWorker && <AddPPEContainer workers={workers} />}
- </div>
+ <div className="space-y-3.5 sm:space-y-4">
+ <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+    <div className="flex items-center gap-3 text-left w-full md:w-auto">
+      <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-blue-100/60">
+        <Shield size={20} />
+      </div>
+      <div>
+        <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">Control de EPP</h1>
+        <p className="text-slate-500 font-medium text-xs">Gestión y trazabilidad de Equipos de Protección Personal.</p>
+      </div>
+    </div>
+    {!isWorker && <AddPPEContainer workers={workers} />}
+  </div>
 
  <div className="grid grid-cols-1 gap-6">
  <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">

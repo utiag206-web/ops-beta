@@ -14,6 +14,7 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale/es'
 import { useRbac } from '@/components/providers/rbac-provider'
 import { useOffline } from '@/components/providers/offline-provider'
+import { ModalPortal } from '@/components/ui/modal-portal'
 import { addOperationToQueue } from '@/lib/offline-sync'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -172,69 +173,76 @@ export default function StopHsecPage() {
  }
 
  return (
- <div className="space-y-8 animate-in fade-in duration-700 pb-20 md:pb-8">
- {/* Mobile Friendly Header */}
- <div className="bg-white p-8 rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
- <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 text-left w-full md:w-auto">
- <div className="w-12 h-12 sm:w-16 sm:h-16 bg-rose-600 text-white rounded-2xl sm:rounded-[2rem] flex items-center justify-center shadow-2xl shadow-rose-200 animate-pulse shrink-0">
- <Eye size={24} className="sm:w-8 sm:h-8" />
- </div>
- <div>
- <h1 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight leading-tight">STOP / HSEC</h1>
- <p className="text-slate-400 font-bold text-xs sm:text-sm mt-0.5 sm:mt-1 tracking-tight">Observación Preventiva</p>
- </div>
- </div>
- <button 
- onClick={() => setIsModalOpen(true)}
- className="w-full md:w-auto flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-2xl sm:rounded-[2.2rem] shadow-2xl shadow-rose-200 transition-all hover:scale-105 active:scale-95 text-xs sm:text-base"
- >
- <Plus size={24} />
- Nuevo Reporte
- </button>
- </div>
+ <div className="space-y-3.5 sm:space-y-4 animate-in fade-in duration-700 pb-20 md:pb-8">
+  {/* Header Compacto Empresarial */}
+  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+    <div className="flex items-center gap-3 text-left w-full md:w-auto">
+      <div className="w-10 h-10 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-rose-100/60">
+        <Eye size={20} />
+      </div>
+      <div>
+        <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
+          STOP / HSEC
+        </h1>
+        <p className="text-slate-500 font-medium text-xs">Observaciones preventivas de seguridad en mina.</p>
+      </div>
+    </div>
+    <button 
+      onClick={() => setIsModalOpen(true)}
+      className="w-full md:w-auto h-9 bg-rose-600 hover:bg-rose-700 text-white px-4 rounded-xl font-bold transition-all inline-flex items-center justify-center gap-2 shadow-xs active:scale-95 text-xs cursor-pointer"
+    >
+      <Plus size={16} strokeWidth={2.5} />
+      <span>Nuevo Reporte</span>
+    </button>
+  </div>
 
- {/* Stats Quick View */}
- <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
- <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-4">
- <div className="bg-slate-50 p-3 rounded-xl text-slate-400"><List size={20} /></div>
- <div>
- <div className="text-2xl font-black text-slate-800">{stats.total}</div>
- <div className="text-[10px] font-black text-slate-400 tracking-tight leading-none">Total</div>
- </div>
- </div>
- <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-4">
- <div className="bg-rose-50 p-3 rounded-xl text-rose-500"><AlertCircle size={20} /></div>
- <div>
- <div className="text-2xl font-black text-rose-600">{stats.open}</div>
- <div className="text-[10px] font-black text-rose-400 tracking-tight leading-none">Abiertas</div>
- </div>
- </div>
- <div className="hidden md:flex bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm items-center gap-4">
- <div className="bg-emerald-50 p-3 rounded-xl text-emerald-500"><CheckCircle2 size={20} /></div>
- <div>
- <div className="text-2xl font-black text-emerald-600">{stats.closed}</div>
- <div className="text-[10px] font-black text-emerald-400 tracking-tight leading-none">Cerradas</div>
- </div>
- </div>
- </div>
+  {/* Stats Quick View */}
+  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+    <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+      <div className="w-9 h-9 bg-slate-50 text-slate-500 rounded-xl flex items-center justify-center shrink-0 border border-slate-100">
+        <List size={18} />
+      </div>
+      <div>
+        <div className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{stats.total}</div>
+        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Total Observaciones</div>
+      </div>
+    </div>
+    <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+      <div className="w-9 h-9 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center shrink-0 border border-rose-100/60">
+        <AlertCircle size={18} />
+      </div>
+      <div>
+        <div className="text-xl sm:text-2xl font-black text-rose-600 tracking-tight leading-tight">{stats.open}</div>
+        <div className="text-[10px] font-bold text-rose-400 uppercase tracking-tight">Abiertas</div>
+      </div>
+    </div>
+    <div className="hidden md:flex bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs items-center gap-3">
+      <div className="w-9 h-9 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0 border border-emerald-100/60">
+        <CheckCircle2 size={18} />
+      </div>
+      <div>
+        <div className="text-xl sm:text-2xl font-black text-emerald-600 tracking-tight leading-tight">{stats.closed}</div>
+        <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-tight">Cerradas</div>
+      </div>
+    </div>
+  </div>
 
- {/* Filter Menu */}
- <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
- {['all', 'abierta', 'cerrada'].map((f) => (
- <button
- key={f}
- onClick={() => setFilter(f as any)}
- className={`px-6 py-3 rounded-full font-black text-xs tracking-widest transition-all whitespace-nowrap ${
- filter === f ? 'bg-slate-800 text-white shadow-lg' : 'bg-white text-slate-400 border border-slate-100 hover:bg-slate-50'
- }`}
- >
- {f === 'all' ? 'Todos' : f}
- </button>
- ))}
- </div>
-
+  {/* Filter Menu */}
+  <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+    {['all', 'abierta', 'cerrada'].map((f) => (
+      <button
+        key={f}
+        onClick={() => setFilter(f as any)}
+        className={'px-3.5 py-1.5 rounded-xl font-bold text-xs tracking-tight transition-all whitespace-nowrap cursor-pointer ' + (
+          filter === f ? 'bg-slate-800 text-white shadow-xs' : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
+        )}
+      >
+        {f === 'all' ? 'Todos los Estados' : f === 'abierta' ? 'Abiertas' : 'Cerradas'}
+      </button>
+    ))}
+  </div>
  {/* List - Mobile Optimized Cards */}
- <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+ <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
  {loading ? (
  <div className="col-span-full py-20 text-center">
  <Loader2 className="w-10 h-10 animate-spin text-rose-500 mx-auto" />
@@ -246,8 +254,8 @@ export default function StopHsecPage() {
  <p className="text-slate-400 text-sm font-bold mt-1 tracking-tight">Registra tu primer STOP ahora</p>
  </div>
  ) : filteredStops.map((stop) => (
- <div key={stop.id} onClick={() => setSelectedStop(stop)} className="group bg-white rounded-[2.5rem] shadow-xl shadow-slate-200/40 border border-slate-100 overflow-hidden flex flex-col hover:-translate-y-2 transition-all cursor-pointer">
- <div className="p-8 flex-1">
+ <div key={stop.id} onClick={() => setSelectedStop(stop)} className="group bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col hover:-translate-y-2 transition-all cursor-pointer">
+ <div className="p-4 sm:p-5 flex-1">
  <div className="flex items-center justify-between mb-6">
  <span className={`px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest ${
  stop.type === 'condicion_insegura' ? 'bg-amber-50 text-amber-600 border border-amber-100' : 'bg-blue-50 text-blue-600 border border-blue-100'
@@ -370,160 +378,171 @@ export default function StopHsecPage() {
  }
 }
 
+
+const HSEC_CATEGORIES = [
+  { id: 'ppe', label: 'EPP / Ropa de Trabajo', icon: ShieldAlert },
+  { id: 'tools', label: 'Herramientas / Equipos', icon: Grid },
+  { id: 'housekeeping', label: 'Orden y Limpieza', icon: CheckCircle2 },
+  { id: 'position', label: 'Posición de Personas', icon: Activity },
+  { id: 'environment', label: 'Medio Ambiente', icon: MapPin },
+  { id: 'others', label: 'Otros Riesgos', icon: Info },
+]
+
 function AddStopModal({ isOpen, onClose, onSuccess }: any) {
- const { user } = useRbac()
- const { isOnline, triggerSync } = useOffline()
- const companyId = user?.active_company_id || user?.company_id || ''
- const [loading, setLoading] = useState(false)
- if (!isOpen) return null
- const [formData, setFormData] = useState({
- type: 'acto_inseguro' as 'acto_inseguro' | 'condicion_insegura',
- category: '',
- area_location: '',
- description: '',
- })
+  const { user } = useRbac()
+  const { isOnline, triggerSync } = useOffline()
+  const companyId = user?.active_company_id || user?.company_id || ''
+  const [loading, setLoading] = useState(false)
+  if (!isOpen) return null
+  const [formData, setFormData] = useState({
+    type: 'acto_inseguro' as 'acto_inseguro' | 'condicion_insegura',
+    category: '',
+    area_location: '',
+    description: '',
+  })
 
- async function handleSubmit(e: React.FormEvent) {
- e.preventDefault()
- if (!formData.category) return toast.warning('Selecciona una categoría')
- setLoading(true)
- try {
-  if (!isOnline) {
-    const tempId = `temp-${Date.now()}`
-    await addOperationToQueue({ id: uuidv4(), entity: 'hsec', action: 'create_hsec_stop', payload: { ...formData, id: tempId, company_id: companyId }, company_id: companyId })
-    toast.success('Reporte guardado (offline)')
-    triggerSync()
-    onSuccess()
-    onClose()
-    return
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!formData.category) return toast.warning('Selecciona una categoría')
+    setLoading(true)
+    try {
+      if (!isOnline) {
+        const tempId = `temp-${Date.now()}`
+        await addOperationToQueue({ id: uuidv4(), entity: 'hsec', action: 'create_hsec_stop', payload: { ...formData, id: tempId, company_id: companyId }, company_id: companyId })
+        toast.success('Reporte guardado (offline)')
+        triggerSync()
+        onSuccess()
+        onClose()
+        return
+      }
+      const res = await createHsecStop(formData as any)
+      if (res.error) throw new Error(res.error)
+      toast.success('Reporte STOP guardado')
+      onSuccess()
+      onClose()
+    } catch (error: any) {
+      toast.error(error.message)
+    } finally {
+      setLoading(false)
+    }
   }
- const res = await createHsecStop(formData as any)
- if (res.error) throw new Error(res.error)
- toast.success('Reporte STOP guardado')
- onSuccess()
- onClose()
- } catch (error: any) {
- toast.error(error.message)
- } finally {
- setLoading(false)
- }
- }
 
- return (
- <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
- <div className="bg-white w-full max-w-2xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
- <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-rose-50/30">
- <div className="flex items-center gap-4">
- <div className="w-12 h-12 bg-rose-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-rose-200">
- <Plus size={24} />
- </div>
- <div>
- <h2 className="text-2xl font-black text-slate-800 tracking-tight">Reporte Preventivo</h2>
- <p className="text-slate-400 font-bold text-[10px] tracking-tight text-rose-500">FASE SOMA: STOP / HSEC</p>
- </div>
- </div>
- <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
- <X size={24} />
- </button>
- </div>
+  return (
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+          {/* Header */}
+          <div className="px-5 py-3.5 border-b border-slate-100 flex justify-between items-center bg-rose-50/40 shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-rose-600 text-white rounded-xl flex items-center justify-center shadow-md shadow-rose-200">
+                <Plus size={18} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-slate-800 tracking-tight leading-none">Reporte Preventivo</h2>
+                <p className="text-slate-400 font-semibold text-[10px] tracking-wider text-rose-500 mt-1">FASE SOMA: STOP / HSEC</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-1.5 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
+              <X size={18} />
+            </button>
+          </div>
 
- <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 custom-scrollbar space-y-8">
- {/* Mobile Selector for Type */}
- <div className="p-2 bg-slate-100 rounded-[1.8rem] flex gap-2">
- <button
- type="button"
- onClick={() => setFormData(prev => ({...prev, type: 'acto_inseguro'}))}
- className={`flex-1 flex items-center justify-center gap-3 py-4 rounded-[1.5rem] font-black text-xs tracking-widest transition-all ${
- formData.type === 'acto_inseguro' ? 'bg-white text-blue-600 shadow-md translate-y-[-2px]' : 'text-slate-400 hover:text-slate-600'
- }`}
- >
- <AlertSquare size={16} /> Acto
- </button>
- <button
- type="button"
- onClick={() => setFormData(prev => ({...prev, type: 'condicion_insegura'}))}
- className={`flex-1 flex items-center justify-center gap-3 py-4 rounded-[1.5rem] font-black text-xs tracking-widest transition-all ${
- formData.type === 'condicion_insegura' ? 'bg-rose-500 text-white shadow-xl shadow-rose-200 translate-y-[-2px]' : 'text-slate-400 hover:text-slate-600'
- }`}
- >
- <AlertTriangle size={16} /> Condición
- </button>
- </div>
+          {/* Form */}
+          <form id="add-stop-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-5 custom-scrollbar space-y-4">
+            {/* Type selector */}
+            <div className="p-1.5 bg-slate-100 rounded-xl flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({...prev, type: 'acto_inseguro'}))}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg font-bold text-xs transition-all ${
+                  formData.type === 'acto_inseguro' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <AlertSquare size={14} /> Acto Inseguro
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({...prev, type: 'condicion_insegura'}))}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg font-bold text-xs transition-all ${
+                  formData.type === 'condicion_insegura' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <AlertTriangle size={14} /> Condición Insegura
+              </button>
+            </div>
 
- {/* Location Picker */}
- <div className="space-y-3">
- <label className="text-[10px] font-black text-slate-400 tracking-[0.2em] ml-2 flex items-center gap-2">
- <MapPin size={12} className="text-rose-500" /> Ubicación del Riesgo
- </label>
- <input 
- required
- type="text" 
- value={formData.area_location}
- onChange={e => setFormData(prev => ({...prev, area_location: e.target.value}))}
- placeholder="Ej: Frente Mina Norte, Garita Principal..."
- className="w-full px-8 py-5 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500 font-bold text-slate-700 shadow-inner"
- />
- </div>
+            {/* Category selection */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-slate-400 tracking-wider">Categoría de Riesgo</label>
+              <div className="grid grid-cols-2 gap-2">
+                {HSEC_CATEGORIES.map(cat => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setFormData(prev => ({...prev, category: cat.id}))}
+                    className={`p-2.5 rounded-xl border text-left transition-all flex items-center gap-2 ${
+                      formData.category === cat.id 
+                        ? 'border-rose-500 bg-rose-50/50 text-rose-700 shadow-xs' 
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <cat.icon size={15} className="shrink-0 text-slate-500" />
+                    <span className="text-xs font-semibold leading-tight">{cat.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
- {/* Categoría Selector (Horizontal Scroll or Grid) */}
- <div className="space-y-4">
- <label className="text-[10px] font-black text-slate-400 tracking-[0.2em] ml-2">Seleccione Categoría</label>
- <div className="grid grid-cols-2 gap-3">
- {STOP_CATEGORIES.map(cat => {
- const Icon = cat.icon
- return (
- <button
- key={cat.id}
- type="button"
- onClick={() => setFormData(prev => ({...prev, category: cat.id}))}
- className={`flex flex-col items-center justify-center p-4 rounded-2xl border transition-all gap-2 ${
- formData.category === cat.id 
- ? 'bg-rose-50 border-rose-500 text-rose-700 shadow-lg shadow-rose-50 translate-y-[-2px]' 
- : 'bg-white border-slate-100 text-slate-400 hover:bg-slate-50'
- }`}
- >
- <Icon size={20} />
- <span className="text-[10px] font-black tracking-tight text-center">{cat.label}</span>
- </button>
- )
- })}
- </div>
- </div>
+            {/* Location */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-slate-400 tracking-wider">Ubicación / Área</label>
+              <input
+                required
+                type="text"
+                value={formData.area_location.toUpperCase()}
+                onChange={e => setFormData(prev => ({...prev, area_location: e.target.value.toUpperCase()}))}
+                placeholder="EJ: POLVORÍN, BOCAMINA NIVEL 3..."
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-rose-500 text-xs font-medium text-slate-700 transition-all outline-none"
+              />
+            </div>
 
- <div className="space-y-3">
- <label className="text-[10px] font-black text-slate-400 tracking-[0.2em] ml-2">¿Qué observaste? (Detalle)</label>
- <textarea 
- required
- rows={3}
- value={formData.description}
- onChange={e => setFormData(prev => ({...prev, description: e.target.value}))}
- placeholder="Sé breve y conciso con la observación detectada..."
- className="w-full px-8 py-5 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500 font-bold text-slate-700 shadow-inner resize-none"
- />
- </div>
+            {/* Description */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-slate-400 tracking-wider">Descripción del Hallazgo</label>
+              <textarea
+                required
+                rows={3}
+                value={formData.description.toUpperCase()}
+                onChange={e => setFormData(prev => ({...prev, description: e.target.value.toUpperCase()}))}
+                placeholder="Sé breve y conciso con la observación detectada..."
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-rose-500 text-xs font-medium text-slate-700 transition-all outline-none resize-none"
+              />
+            </div>
+          </form>
 
- {/* Action buttons fixed or bottom of scroll */}
- <div className="flex gap-4 pt-10 border-t border-slate-50">
- <button
- onClick={onClose}
- type="button"
- className="flex-1 py-5 font-black text-slate-400 hover:text-slate-600 transition-colors"
- >
- Cancelar
- </button>
- <button
- disabled={loading}
- type="submit"
- className="flex-[2] bg-slate-800 text-white font-black py-5 rounded-2xl shadow-xl shadow-slate-200 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50"
- >
- {loading && <Loader2 className="w-5 h-5 animate-spin" />}
- Enviar Reporte
- </button>
- </div>
- </form>
- </div>
- </div>
- )
+          {/* Pinned Footer */}
+          <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              form="add-stop-form"
+              disabled={loading}
+              type="submit"
+              className="flex items-center gap-2 px-5 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl shadow-md shadow-rose-200 hover:bg-rose-700 transition-all disabled:opacity-50 active:scale-95"
+            >
+              {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              Enviar Reporte
+            </button>
+          </div>
+        </div>
+      </div>
+    </ModalPortal>
+  )
 }
 
 function AlertSquare(props: any) {
@@ -531,273 +550,229 @@ function AlertSquare(props: any) {
 }
 
 function ViewStopDetailsModal({ stop, onClose }: { stop: any; onClose: () => void }) {
- if (!stop) return null
+  if (!stop) return null
 
- return (
- <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 font-sans">
- <div className="bg-white w-full max-w-lg max-h-[85vh] overflow-hidden rounded-[2.5rem] shadow-2xl flex flex-col border border-slate-100">
- {/* Header */}
- <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
- <div className="flex items-center gap-4">
- <div className="w-12 h-12 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center shadow-inner">
- <ShieldAlert size={22} />
- </div>
- <div>
- <h2 className="text-xl font-black text-slate-800 tracking-tight leading-none">Detalles de STOP / HSEC</h2>
- <p className="text-[10px] font-black text-rose-600 tracking-tight mt-1.5">Observación Preventiva</p>
- </div>
- </div>
- <button onClick={onClose} className="p-3 hover:bg-slate-100 rounded-2xl text-slate-400 hover:text-rose-500 transition-colors">
- <X size={20} />
- </button>
- </div>
+  return (
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 font-sans">
+        <div className="bg-white w-full max-w-lg max-h-[90vh] overflow-hidden rounded-2xl shadow-2xl flex flex-col border border-slate-100">
+          {/* Header */}
+          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center shadow-inner">
+                <ShieldAlert size={18} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-slate-800 tracking-tight leading-none">Detalles del Reporte</h2>
+                <p className="text-[10px] font-semibold text-rose-500 tracking-wider mt-1">Tarjeta STOP / HSEC</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
+              <X size={18} />
+            </button>
+          </div>
 
- {/* Content */}
- <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar text-left">
- {/* Status and Type Badge */}
- <div className="flex justify-between items-center border-b border-slate-100 pb-4">
- <span className={`px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest ${
- stop.type === 'condicion_insegura' ? 'bg-amber-50 text-amber-600 border border-amber-100' : 'bg-blue-50 text-blue-600 border border-blue-100'
- }`}>
- {stop.type === 'acto_inseguro' ? 'Acto Inseguro' : 'Condición Insegura'}
- </span>
- <span className={`px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest ${
- stop.status === 'abierta' ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
- }`}>
- {stop.status === 'abierta' ? 'Abierta' : 'Cerrada'}
- </span>
- </div>
+          {/* Body */}
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 custom-scrollbar text-left">
+            <div className="flex items-center justify-between">
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider ${
+                stop.type === 'condicion_insegura' ? 'bg-amber-50 text-amber-700 border border-amber-200/60' : 'bg-blue-50 text-blue-700 border border-blue-200/60'
+              }`}>
+                {stop.type === 'acto_inseguro' ? 'Acto Inseguro' : 'Condición Insegura'}
+              </span>
+              <span className="text-xs font-medium text-slate-400">
+                {formatDateSafe(stop.created_at)}
+              </span>
+            </div>
 
- {/* Details Card */}
- <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">
- <h3 className="text-lg font-bold text-slate-800 tracking-tight leading-tight">{stop.description}</h3>
- 
- <div className="grid grid-cols-2 gap-4 text-xs font-bold text-slate-600">
- <div className="flex items-center gap-2">
- <Calendar size={16} className="text-slate-400" />
- <span>Fecha: <span className="text-slate-800 font-black">{format(new Date(stop.created_at), 'dd/MM/yyyy')}</span></span>
- </div>
- <div className="flex items-center gap-2">
- <MapPin size={16} className="text-slate-400" />
- <span>Ubicación: <span className="text-slate-800 font-black">{stop.area_location || 'Área General'}</span></span>
- </div>
- <div className="flex items-center gap-2">
- <Users size={16} className="text-slate-400" />
- <span>Observador: <span className="text-slate-800 font-black">{stop.observer?.name || 'Sistema'}</span></span>
- </div>
- {stop.category && (
- <div className="flex items-center gap-2">
- <Info size={16} className="text-slate-400" />
- <span>Categoría: <span className="text-slate-800 font-black">{stop.category}</span></span>
- </div>
- )}
- </div>
- </div>
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/70 space-y-2">
+              <div className="text-[10px] font-bold text-slate-400 tracking-wider">Descripción</div>
+              <p className="text-sm font-semibold text-slate-800 leading-snug">{stop.description}</p>
+            </div>
 
- {/* Photo Evidence if available */}
- {stop.photo_url && (
- <div className="space-y-2">
- <h4 className="text-xs font-black text-slate-400 tracking-tight px-1">Evidencia Fotográfica</h4>
- <div className="relative rounded-3xl overflow-hidden border border-slate-100 shadow-sm max-h-60 bg-slate-900 flex items-center justify-center">
- <img 
- src={stop.photo_url} 
- alt="Evidencia STOP" 
- className="max-h-60 object-contain w-full"
- />
- </div>
- </div>
- )}
- </div>
+            <div className="grid grid-cols-2 gap-3 text-xs font-medium text-slate-600">
+              <div className="flex items-center gap-1.5">
+                <MapPin size={14} className="text-rose-400" />
+                <span>Área: <strong className="text-slate-800">{stop.area_location || 'General'}</strong></span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Users size={14} className="text-slate-400" />
+                <span>Observador: <strong className="text-slate-800">{stop.observer?.name || 'Sistema'}</strong></span>
+              </div>
+            </div>
+          </div>
 
- {/* Footer */}
- <div className="p-6 border-t border-slate-100 flex justify-end bg-slate-50">
- <button 
- onClick={onClose}
- className="px-6 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm rounded-2xl transition-all shadow-md active:scale-95 tracking-normal"
- >
- Cerrar Detalles
- </button>
- </div>
- </div>
- </div>
- )
+          {/* Footer */}
+          <div className="px-5 py-3 border-t border-slate-100 flex justify-end bg-slate-50 shrink-0">
+            <button 
+              onClick={onClose}
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl transition-all shadow-sm active:scale-95"
+            >
+              Cerrar Detalles
+            </button>
+          </div>
+        </div>
+      </div>
+    </ModalPortal>
+  )
 }
 
 function EditStopModal({ isOpen, onClose, stop, onSuccess }: any) {
- const { user } = useRbac()
- const { isOnline, triggerSync } = useOffline()
- const companyId = user?.active_company_id || user?.company_id || ''
- const [loading, setLoading] = useState(false)
- const [formData, setFormData] = useState({
- type: stop?.type || 'acto_inseguro',
- category: stop?.category || '',
- area_location: stop?.area_location || '',
- description: stop?.description || '',
- status: stop?.status || 'abierta'
- })
+  const [loading, setLoading] = useState(false)
+  const [formData, setFormData] = useState({
+    type: stop?.type || 'acto_inseguro',
+    category: stop?.category || '',
+    area_location: stop?.area_location || '',
+    description: stop?.description || '',
+    status: stop?.status || 'abierta'
+  })
 
- useEffect(() => {
- if (stop) {
- setFormData({
- type: stop.type || 'acto_inseguro',
- category: stop.category || '',
- area_location: stop.area_location || '',
- description: stop.description || '',
- status: stop.status || 'abierta'
- })
- }
- }, [stop])
+  useEffect(() => {
+    if (stop) {
+      setFormData({
+        type: stop.type || 'acto_inseguro',
+        category: stop.category || '',
+        area_location: stop.area_location || '',
+        description: stop.description || '',
+        status: stop.status || 'abierta'
+      })
+    }
+  }, [stop])
 
- if (!isOpen) return null
+  if (!isOpen) return null
 
- async function handleSubmit(e: React.FormEvent) {
- e.preventDefault()
- if (!formData.category) return toast.warning('Selecciona una categoría')
- setLoading(true)
- try {
-  if (!isOnline) {
-    await addOperationToQueue({ id: uuidv4(), entity: 'hsec', action: 'update_hsec_stop', payload: { id: stop.id, updates: formData }, company_id: companyId })
-    toast.success('Reporte actualizado (offline)')
-    triggerSync()
-    onSuccess()
-    onClose()
-    return
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!formData.category) return toast.warning('Selecciona una categoría')
+    setLoading(true)
+    try {
+      const res = await updateHsecStop(stop.id, formData as any)
+      if (res.error) throw new Error(res.error)
+      toast.success('Reporte STOP actualizado')
+      onSuccess()
+      onClose()
+    } catch (error: any) {
+      toast.error(error.message)
+    } finally {
+      setLoading(false)
+    }
   }
- const res = await updateHsecStop(stop.id, formData as any)
- if (res.error) throw new Error(res.error)
- toast.success('Reporte preventivo actualizado')
- onSuccess()
- onClose()
- } catch (error: any) {
- toast.error(error.message)
- } finally {
- setLoading(false)
- }
- }
 
- return (
- <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
- <div className="bg-white w-full max-w-2xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
- <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-rose-50/30">
- <div className="flex items-center gap-4">
- <div className="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-amber-200">
- <Pencil size={24} />
- </div>
- <div>
- <h2 className="text-2xl font-black text-slate-800 tracking-tight">Editar Reporte STOP</h2>
- <p className="text-slate-400 font-bold text-[10px] tracking-tight text-amber-500">FASE SOMA: STOP / HSEC</p>
- </div>
- </div>
- <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
- <X size={24} />
- </button>
- </div>
+  return (
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+          {/* Header */}
+          <div className="px-5 py-3.5 border-b border-slate-100 flex justify-between items-center bg-amber-50/40 shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-amber-500 text-white rounded-xl flex items-center justify-center shadow-md shadow-amber-200">
+                <Pencil size={18} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-slate-800 tracking-tight leading-none">Editar Reporte STOP</h2>
+                <p className="text-slate-400 font-semibold text-[10px] tracking-wider text-amber-500 mt-1">Modificar Registro SOMA</p>
+              </div>
+            </div>
+            <button onClick={onClose} className="p-1.5 hover:bg-slate-100 rounded-full transition-colors text-slate-400">
+              <X size={18} />
+            </button>
+          </div>
 
- <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 md:p-8 custom-scrollbar">
- <div className="space-y-6 text-left">
- <div className="grid grid-cols-2 gap-4">
- <button
- type="button"
- onClick={() => setFormData(prev => ({ ...prev, type: 'acto_inseguro' }))}
- className={`py-4 px-6 rounded-2xl font-black text-xs tracking-widest transition-all ${
- formData.type === 'acto_inseguro' 
- ? 'bg-rose-600 text-white shadow-xl shadow-rose-200' 
- : 'bg-slate-50 text-slate-400 hover:bg-slate-100'
- }`}
- >
- Acto Inseguro
- </button>
- <button
- type="button"
- onClick={() => setFormData(prev => ({ ...prev, type: 'condicion_insegura' }))}
- className={`py-4 px-6 rounded-2xl font-black text-xs tracking-widest transition-all ${
- formData.type === 'condicion_insegura' 
- ? 'bg-amber-500 text-white shadow-xl shadow-amber-200' 
- : 'bg-slate-50 text-slate-400 hover:bg-slate-100'
- }`}
- >
- Condición Insegura
- </button>
- </div>
+          {/* Form */}
+          <form id="edit-stop-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-5 custom-scrollbar space-y-4 text-left">
+            {/* Type selector */}
+            <div className="p-1.5 bg-slate-100 rounded-xl flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({...prev, type: 'acto_inseguro'}))}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg font-bold text-xs transition-all ${
+                  formData.type === 'acto_inseguro' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <AlertSquare size={14} /> Acto Inseguro
+              </button>
+              <button
+                type="button"
+                onClick={() => setFormData(prev => ({...prev, type: 'condicion_insegura'}))}
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg font-bold text-xs transition-all ${
+                  formData.type === 'condicion_insegura' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                }`}
+              >
+                <AlertTriangle size={14} /> Condición Insegura
+              </button>
+            </div>
 
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
- <div className="space-y-3">
- <label className="text-[10px] font-bold text-slate-400 tracking-[0.2em] ml-2">Ubicación / Frente</label>
- <input 
- required
- type="text" 
- value={formData.area_location.toUpperCase()}
- onChange={e => setFormData(prev => ({ ...prev, area_location: e.target.value.toUpperCase() }))}
- placeholder="EJ: ALMACÉN CENTRAL"
- className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500 font-bold text-slate-700 shadow-sm"
- />
- </div>
+            {/* Category selection */}
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-slate-400 tracking-wider">Categoría de Riesgo</label>
+              <div className="grid grid-cols-2 gap-2">
+                {HSEC_CATEGORIES.map(cat => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setFormData(prev => ({...prev, category: cat.id}))}
+                    className={`p-2.5 rounded-xl border text-left transition-all flex items-center gap-2 ${
+                      formData.category === cat.id 
+                        ? 'border-amber-500 bg-amber-50/50 text-amber-700 shadow-xs' 
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <cat.icon size={15} className="shrink-0 text-slate-500" />
+                    <span className="text-xs font-semibold leading-tight">{cat.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
- <div className="space-y-3">
- <label className="text-[10px] font-bold text-slate-400 tracking-[0.2em] ml-2">Categoría de Riesgo</label>
- <select
- required
- value={formData.category}
- onChange={e => setFormData(prev => ({ ...prev, category: e.target.value }))}
- className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500 font-bold text-slate-700 shadow-sm"
- >
- <option value="">Seleccione...</option>
- <option value="ppe">EPP / Ropa de Trabajo</option>
- <option value="tools">Herramientas / Equipos</option>
- <option value="housekeeping">Orden y Limpieza</option>
- <option value="position">Posición de Personas</option>
- <option value="environment">Medio Ambiente</option>
- <option value="others">Otros Riesgos</option>
- </select>
- </div>
- </div>
+            {/* Location */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-slate-400 tracking-wider">Ubicación / Área</label>
+              <input
+                required
+                type="text"
+                value={formData.area_location.toUpperCase()}
+                onChange={e => setFormData(prev => ({...prev, area_location: e.target.value.toUpperCase()}))}
+                placeholder="EJ: POLVORÍN, BOCAMINA NIVEL 3..."
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 text-xs font-medium text-slate-700 transition-all outline-none"
+              />
+            </div>
 
- <div className="space-y-3">
- <label className="text-[10px] font-bold text-slate-400 tracking-[0.2em] ml-2">Estado del Reporte</label>
- <select
- required
- value={formData.status}
- onChange={e => setFormData(prev => ({ ...prev, status: e.target.value as 'abierta' | 'cerrada' }))}
- className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500 font-bold text-slate-700 shadow-sm"
- >
- <option value="abierta">ABIERTA / PENDIENTE</option>
- <option value="cerrada">CERRADA / RESUELTA</option>
- </select>
- </div>
+            {/* Description */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-bold text-slate-400 tracking-wider">Descripción del Hallazgo</label>
+              <textarea
+                required
+                rows={3}
+                value={formData.description.toUpperCase()}
+                onChange={e => setFormData(prev => ({...prev, description: e.target.value.toUpperCase()}))}
+                placeholder="Sé breve y conciso con la observación detectada..."
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-amber-500 text-xs font-medium text-slate-700 transition-all outline-none resize-none"
+              />
+            </div>
+          </form>
 
- <div className="space-y-3">
- <label className="text-[10px] font-bold text-slate-400 tracking-[0.2em] ml-2">Descripción del Hallazgo</label>
- <textarea 
- required
- value={formData.description.toUpperCase()}
- onChange={e => setFormData(prev => ({ ...prev, description: e.target.value.toUpperCase() }))}
- placeholder="DESCRIBA EN DETALLE LA OBSERVACIÓN DE RIESGO ENCONTRADA..."
- rows={5}
- className="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500 font-bold text-slate-700 shadow-sm"
- />
- </div>
- </div>
-
- <div className="mt-12 flex justify-end gap-6 pt-10 border-t border-slate-50">
- <button
- type="button"
- onClick={onClose}
- className="px-10 py-4 font-bold text-slate-400 hover:text-slate-600 transition-colors"
- >
- Cancelar
- </button>
- <button
- disabled={loading}
- type="submit"
- className="flex items-center gap-3 px-12 py-4 bg-rose-600 text-white font-bold rounded-2xl shadow-xl shadow-rose-200 hover:bg-rose-700 transition-all disabled:opacity-50"
- >
- {loading && <Loader2 className="w-5 h-5 animate-spin" />}
- Actualizar STOP
- </button>
- </div>
- </form>
- </div>
- </div>
- )
+          {/* Pinned Footer */}
+          <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              form="edit-stop-form"
+              disabled={loading}
+              type="submit"
+              className="flex items-center gap-2 px-5 py-2 bg-amber-500 text-white text-xs font-bold rounded-xl shadow-md shadow-amber-200 hover:bg-amber-600 transition-all disabled:opacity-50 active:scale-95"
+            >
+              {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              Actualizar Reporte
+            </button>
+          </div>
+        </div>
+      </div>
+    </ModalPortal>
+  )
 }
 

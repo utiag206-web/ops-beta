@@ -7,7 +7,7 @@ import {
   Sparkles, Filter, CheckCircle2, ArrowUpDown, 
   History, Clock, ShieldAlert, FileText, ChevronRight,
   RefreshCw, AlertCircle, Table, Layers, SlidersHorizontal,
-  ArrowRight, Check, Database, Loader2, X
+  ArrowRight, Check, Database, Loader2, X, ChevronDown
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { REPORT_REGISTRY, REPORT_CATEGORIES } from '@/lib/export-center/registry'
@@ -19,6 +19,7 @@ import { DynamicFilterField } from './dynamic-filter-field'
 import { ReportSelectorCombobox } from './report-selector-combobox'
 import { fetchReportData, previewReportData, getExportAuditLogs } from '@/app/(main)/reports/export-center/actions'
 import { generateExecutiveExcel, generateCsv } from '@/lib/export-center/formatters/excel-exporter'
+import { ModalPortal } from '@/components/ui/modal-portal'
 
 interface ExportHubViewProps {
   auxData: AuxiliaryExportData
@@ -43,7 +44,6 @@ export function ExportHubView({ auxData }: ExportHubViewProps) {
   // 4. Peru Local Timezone Date Calculation (America/Lima)
   const { todayStr, startOfMonth } = useMemo(() => {
     const now = new Date()
-    // Local date string in YYYY-MM-DD format
     const localDateStr = now.toLocaleDateString('sv-SE', { timeZone: 'America/Lima' })
     const parts = localDateStr.split('-')
     const startStr = `${parts[0]}-${parts[1]}-01`
@@ -78,12 +78,6 @@ export function ExportHubView({ auxData }: ExportHubViewProps) {
   const currentReport = useMemo(() => {
     return REPORT_REGISTRY.find(r => r.id === selectedReportId) || REPORT_REGISTRY[0]
   }, [selectedReportId])
-
-  // Filter available reports by active category tab
-  const availableReports = useMemo(() => {
-    if (selectedCategoryTab === 'all') return REPORT_REGISTRY
-    return REPORT_REGISTRY.filter(r => r.category === selectedCategoryTab)
-  }, [selectedCategoryTab])
 
   // 7. Preview Executor
   const runPreview = useCallback(async (report: ReportDefinition, activeFilters: ExportFilterValues) => {
@@ -202,17 +196,6 @@ export function ExportHubView({ auxData }: ExportHubViewProps) {
     })
   }
 
-  // Quick filter presets handler
-  const handleApplyQuickFilter = (values: Record<string, any>) => {
-    const updated = { ...filters, ...values }
-    if (values.periodPreset) {
-      handlePresetChange(values.periodPreset)
-    } else {
-      setFilters(updated)
-      runPreview(currentReport, updated)
-    }
-  }
-
   // Reset filters handler
   const handleResetFilters = () => {
     const fresh: ExportFilterValues = {
@@ -272,6 +255,8 @@ export function ExportHubView({ auxData }: ExportHubViewProps) {
         })
         toast.success(`Libro Excel oficial exportado (${data.length} filas verificadas).`, { id: toastId })
       }
+      // Actualizar automáticamente los registros de auditoría
+      getExportAuditLogs().then(logs => setAuditLogs(logs)).catch(() => {})
     } catch (error: any) {
       console.error('[EXPORT_ERROR]:', error)
       toast.error('Ocurrió un error inesperado durante la exportación.', { id: toastId })
@@ -295,89 +280,57 @@ export function ExportHubView({ auxData }: ExportHubViewProps) {
   const totalFound = previewResult?.totalCount || 0
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-4 pb-16">
       
-      {/* 1. Header Banner — INTHALY OPS Standard */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 md:p-8 rounded-2xl md:rounded-[2rem] shadow-sm border border-slate-100">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="bg-emerald-100 p-2.5 rounded-xl text-emerald-700">
-              <FileSpreadsheet className="w-6 h-6 md:w-7 md:h-7" />
+      {/* 1. Header Banner — Compact & Professional */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-100">
+        <div className="flex items-center gap-3">
+          <div className="bg-emerald-100 p-2.5 rounded-xl text-emerald-700 shrink-0">
+            <FileSpreadsheet className="w-5 h-5 sm:w-6 sm:h-6" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-tight">
+                Centro de Reportes y Exportaciones
+              </h1>
+              <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200/60">
+                {auxData.company?.name || 'Inthaly OPS'}
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">
-                  Centro de Reportes y Exportaciones
-                </h1>
-                <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-md border border-emerald-200">
-                  {auxData.company?.name || 'Inthaly OPS'}
-                </span>
-              </div>
-              <p className="text-xs md:text-sm text-slate-500 font-medium mt-0.5">
-                Motor centralizado de descargas y auditoría para todas las áreas de la empresa.
-              </p>
-            </div>
+            <p className="text-xs text-slate-500 font-normal mt-0.5">
+              Generación de informes ejecutivos y descargas auditadas para todas las áreas.
+            </p>
           </div>
         </div>
 
         {/* Audit Button */}
-        <div className="flex items-center gap-2 shrink-0 w-full md:w-auto">
-          <button
-            type="button"
-            onClick={handleOpenAudit}
-            className="w-full md:w-auto flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-5 py-3 rounded-xl md:rounded-2xl font-bold text-xs md:text-sm transition-all shadow-sm active:scale-95"
-          >
-            <History size={16} className="text-blue-600" />
-            <span>Auditoría de Descargas</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenAudit}
+          className="h-9 px-3.5 bg-slate-50 hover:bg-slate-100 text-slate-700 rounded-xl font-semibold text-xs border border-slate-200 shadow-2xs transition-all active:scale-95 shrink-0 inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <History size={14} className="text-blue-600" />
+          <span>Auditoría de Descargas</span>
+        </button>
       </div>
 
-      {/* 2. UNIFIED DYNAMIC FORM WORKSPACE — THE ONLY COMPONENT ON PAGE */}
-      <div className="bg-white rounded-2xl md:rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden divide-y divide-slate-100">
+      {/* 2. UNIFIED WORKSPACE — 3 STEP INTUITIVE FLOW */}
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden divide-y divide-slate-100">
         
-        {/* PASO 1: SELECCIÓN DEL REPORTE */}
-        <div className="p-6 md:p-8 space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
-                1
-              </div>
-              <div>
-                <h2 className="text-base md:text-lg font-bold text-slate-800 tracking-tight">
-                  Seleccionar Reporte
-                </h2>
-                <p className="text-xs text-slate-500 font-medium">
-                  Elige la plantilla que deseas generar; el formulario adaptará sus filtros automáticamente.
-                </p>
-              </div>
-            </div>
-
-            {/* Category Filter Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
-              {REPORT_CATEGORIES.map(cat => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategoryTab(cat.id)
-                    const firstInCat = REPORT_REGISTRY.find(r => cat.id === 'all' || r.category === cat.id)
-                    if (firstInCat) handleSelectReport(firstInCat.id)
-                  }}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold transition-all shrink-0 border ${
-                    selectedCategoryTab === cat.id
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                      : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border-slate-200'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
+        {/* PASO 1: SELECCIONAR PLANTILLA */}
+        <div className="p-4 sm:p-5 space-y-3">
+          <div className="flex items-center gap-2.5">
+            <span className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm shadow-blue-200">
+              1
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-slate-800 leading-none">Plantilla de Reporte</h2>
+              <p className="text-[11px] text-slate-400 mt-0.5">Selecciona el informe empresarial que deseas generar</p>
             </div>
           </div>
 
-          {/* Main Report Selector (Option 1: Spotlight-style Command Combobox) */}
-          <div className="pt-1">
+          {/* Report Trigger Combobox (Contiene selector completo, buscador y categorías) */}
+          <div className="pt-0.5">
             <ReportSelectorCombobox
               currentReport={currentReport}
               onSelectReport={handleSelectReport}
@@ -385,303 +338,300 @@ export function ExportHubView({ auxData }: ExportHubViewProps) {
           </div>
         </div>
 
-        {/* PASO 2: PARÁMETROS Y FILTROS DINÁMICOS */}
-        <div className="p-6 md:p-8 space-y-5 bg-slate-50/40">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+        {/* PASO 2: PARÁMETROS Y FILTROS */}
+        <div className="p-4 sm:p-5 space-y-3 bg-slate-50/30">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                 2
-              </div>
+              </span>
               <div>
-                <h2 className="text-base md:text-lg font-bold text-slate-800 tracking-tight">
+                <h2 className="text-sm font-bold text-slate-800 leading-none">
                   Parámetros de &ldquo;{currentReport.title}&rdquo;
                 </h2>
-                <p className="text-xs text-slate-500 font-medium">
-                  Configura los criterios de búsqueda requeridos para este reporte.
-                </p>
+                <p className="text-[11px] text-slate-400 mt-0.5">Ajusta los criterios específicos para esta plantilla</p>
               </div>
             </div>
 
             <button
               type="button"
               onClick={handleResetFilters}
-              className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 bg-white hover:bg-slate-100 rounded-xl border border-slate-200 shadow-sm transition-all"
+              className="px-2.5 py-1 text-xs font-medium text-slate-500 hover:text-slate-800 bg-white hover:bg-slate-100 rounded-lg border border-slate-200 shadow-xs transition-all"
             >
               Restablecer
             </button>
           </div>
 
-          {/* Quick Filter Presets (If defined in schema) */}
-          {currentReport.quickFilters && currentReport.quickFilters.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-slate-400">Filtros rápidos:</span>
-              {currentReport.quickFilters.map((q, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleApplyQuickFilter(q.values)}
-                  className="py-1.5 px-3 rounded-xl bg-white hover:bg-blue-50 hover:text-blue-600 border border-slate-200 text-xs font-bold text-slate-700 transition-all shadow-sm flex items-center gap-1.5 active:scale-95"
-                >
-                  <Sparkles size={12} className="text-blue-500" />
-                  <span>{q.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
           {/* Dynamic Filter Grid Form */}
-          <div className="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
-              {currentReport.filters.map(fieldSchema => (
-                <DynamicFilterField
-                  key={fieldSchema.key}
-                  schema={fieldSchema}
-                  value={filters[fieldSchema.key]}
-                  onChange={handleFilterChange}
-                  auxData={auxData}
-                  datePreset={filters.periodPreset}
-                  onPresetChange={handlePresetChange}
-                  startDate={filters.startDate}
-                  endDate={filters.endDate}
-                />
-              ))}
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            {currentReport.filters.map(fieldSchema => (
+              <DynamicFilterField
+                key={fieldSchema.key}
+                schema={fieldSchema}
+                value={filters[fieldSchema.key]}
+                onChange={handleFilterChange}
+                auxData={auxData}
+                datePreset={filters.periodPreset}
+                onPresetChange={handlePresetChange}
+                startDate={filters.startDate}
+                endDate={filters.endDate}
+              />
+            ))}
           </div>
         </div>
 
-        {/* PASO 3: FORMATO Y VISTA PREVIA EN TIEMPO REAL */}
-        <div className="p-6 md:p-8 space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-sm shrink-0">
+        {/* PASO 3: FORMATO, VALIDACIÓN Y DESCARGA */}
+        <div className="p-4 sm:p-5 space-y-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
               3
-            </div>
+            </span>
             <div>
-              <h2 className="text-base md:text-lg font-bold text-slate-800 tracking-tight">
-                Formato y Validación de Registros
-              </h2>
-              <p className="text-xs text-slate-500 font-medium">
-                Comprueba la cantidad y muestra de datos encontrados antes de la descarga.
-              </p>
+              <h2 className="text-sm font-bold text-slate-800 leading-none">Formato y Descarga</h2>
+              <p className="text-[11px] text-slate-400 mt-0.5">Selecciona el tipo de archivo y descarga tu reporte verificado</p>
             </div>
           </div>
 
-          {/* Format Selection Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <button
-              type="button"
-              onClick={() => setFormat('excel')}
-              className={`p-4 rounded-2xl border flex items-center gap-3.5 transition-all text-left ${
-                format === 'excel'
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-900 shadow-sm ring-1 ring-emerald-400'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold ${
-                format === 'excel' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
-              }`}>
-                <FileSpreadsheet size={22} />
+          {/* Unified Executive Bar */}
+          <div className="p-3 sm:p-4 rounded-xl border border-slate-200/90 bg-slate-50/60 flex flex-col md:flex-row items-center justify-between gap-3.5">
+            {/* Format toggle pills */}
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              <span className="text-xs font-semibold text-slate-500 shrink-0">Formato:</span>
+              <div className="p-0.5 bg-white border border-slate-200 rounded-xl flex gap-1 shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => setFormat('excel')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    format === 'excel'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <FileSpreadsheet size={14} />
+                  <span>Excel (.xlsx)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormat('csv')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    format === 'csv'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <FileText size={14} />
+                  <span>CSV (.csv)</span>
+                </button>
               </div>
-              <div>
-                <p className="text-xs md:text-sm font-bold">Libro de Excel Oficial (.xlsx)</p>
-                <p className="text-[11px] text-slate-500 font-medium">Con membrete de {auxData.company?.name} y columnas estructuradas</p>
-              </div>
-            </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setFormat('csv')}
-              className={`p-4 rounded-2xl border flex items-center gap-3.5 transition-all text-left ${
-                format === 'csv'
-                  ? 'bg-blue-50 border-blue-300 text-blue-900 shadow-sm ring-1 ring-blue-400'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-bold ${
-                format === 'csv' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'
-              }`}>
-                <FileText size={22} />
-              </div>
-              <div>
-                <p className="text-xs md:text-sm font-bold">Archivo Plano CSV (.csv)</p>
-                <p className="text-[11px] text-slate-500 font-medium">Texto delimitado por comas con codificación universal UTF-8</p>
-              </div>
-            </button>
-          </div>
-
-          {/* Validation Status Banner */}
-          <div className={`p-4 md:p-5 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all ${
-            totalFound > 0
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-amber-50 border-amber-200 text-amber-900'
-          }`}>
-            <div className="flex items-center gap-3.5">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold shrink-0 ${
-                totalFound > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+            {/* Validation record counter & refresh */}
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${
+                totalFound > 0
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
+                  : 'bg-amber-50 text-amber-800 border-amber-200/80'
               }`}>
                 {isPreviewLoading ? (
-                  <Loader2 size={20} className="animate-spin text-slate-600" />
+                  <Loader2 size={13} className="animate-spin text-slate-500" />
                 ) : totalFound > 0 ? (
-                  <CheckCircle2 size={22} />
+                  <CheckCircle2 size={14} className="text-emerald-600" />
                 ) : (
-                  <AlertCircle size={22} />
+                  <AlertCircle size={14} className="text-amber-600" />
                 )}
+                <span>{isPreviewLoading ? 'Consultando...' : `${totalFound} registros encontrados`}</span>
               </div>
-              <div>
-                <h3 className="text-sm md:text-base font-bold tracking-tight">
-                  {isPreviewLoading ? 'Consultando registros en vivo...' : `${totalFound} REGISTROS ENCONTRADOS`}
-                </h3>
-                <p className="text-xs opacity-80 font-medium">
-                  {totalFound > 0
-                    ? `Datos autorizados y validados para ${auxData.company?.name}.`
-                    : 'No se encontraron registros con los filtros seleccionados. Ajusta los parámetros.'}
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={() => runPreview(currentReport, filters)}
+                disabled={isPreviewLoading}
+                title="Actualizar consulta"
+                className="p-1.5 bg-white hover:bg-slate-100 text-slate-500 hover:text-blue-600 rounded-lg border border-slate-200 transition-all"
+              >
+                <RefreshCw size={13} className={isPreviewLoading ? 'animate-spin' : ''} />
+              </button>
             </div>
 
+            {/* Main Download Button */}
             <button
               type="button"
-              onClick={() => runPreview(currentReport, filters)}
-              disabled={isPreviewLoading}
-              className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-200 transition-all flex items-center gap-2 shrink-0 self-end sm:self-center active:scale-95 cursor-pointer"
+              onClick={handleExecuteExport}
+              disabled={isExporting || totalFound === 0}
+              className="w-full md:w-auto h-9 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-bold rounded-xl shadow-xs transition-all inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
             >
-              <RefreshCw size={13} className={isPreviewLoading ? 'animate-spin' : ''} />
-              <span>Actualizar Vista</span>
+              {isExporting ? (
+                <>
+                  <Loader2 size={15} className="animate-spin" />
+                  <span>Generando...</span>
+                </>
+              ) : (
+                <>
+                  <Download size={15} />
+                  <span>Descargar {format.toUpperCase()}</span>
+                </>
+              )}
             </button>
           </div>
 
-          {/* Live Preview Sample Table */}
+          {/* Collapsible Sample Table Accordion (Does not clutter viewport) */}
           {(previewResult?.sampleRows || []).length > 0 && (
-            <div className="bg-slate-50/60 rounded-2xl border border-slate-200/80 p-4 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-600">
-                <span className="flex items-center gap-2">
-                  <Table size={15} className="text-blue-600" />
-                  <span>Muestra de Datos (Primeras {previewResult?.sampleRows.length} filas):</span>
-                </span>
-                <span className="text-[11px] text-slate-400 font-medium">Vista previa de validación</span>
-              </div>
-
-              <div className="overflow-x-auto max-h-56 custom-scrollbar rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-100 text-slate-700 font-bold sticky top-0">
-                    <tr>
-                      {(previewResult?.columns || []).map((col, idx) => (
-                        <th key={idx} className="p-2.5 border-b border-slate-200 whitespace-nowrap">
-                          {col.header}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                    {previewResult?.sampleRows.map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-slate-50/80">
-                        {previewResult.columns.map((col, cIdx) => (
-                          <td key={cIdx} className="p-2.5 whitespace-nowrap text-slate-800">
-                            {col.key === '_index' ? rIdx + 1 : (row[col.key] !== undefined && row[col.key] !== null ? String(row[col.key]) : '-')}
-                          </td>
+            <div className="pt-1">
+              <details className="group border border-slate-200 rounded-xl bg-white overflow-hidden text-xs">
+                <summary className="px-3.5 py-2 bg-slate-50/70 hover:bg-slate-100/60 font-semibold text-slate-700 flex items-center justify-between cursor-pointer transition-colors select-none">
+                  <span className="flex items-center gap-2">
+                    <Table size={13} className="text-blue-600" />
+                    <span>Ver muestra de datos (${previewResult?.sampleRows.length} filas preliminares)</span>
+                  </span>
+                  <span className="text-[10px] text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <div className="overflow-x-auto max-h-48 custom-scrollbar border-t border-slate-100 p-2">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-slate-50 text-slate-600 font-semibold sticky top-0">
+                      <tr>
+                        {(previewResult?.columns || []).map((col, idx) => (
+                          <th key={idx} className="p-2 border-b border-slate-200 whitespace-nowrap text-[11px]">
+                            {col.header}
+                          </th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-normal text-slate-700">
+                      {previewResult?.sampleRows.map((row, rIdx) => (
+                        <tr key={rIdx} className="hover:bg-slate-50/60">
+                          {previewResult.columns.map((col, cIdx) => (
+                            <td key={cIdx} className="p-2 whitespace-nowrap text-[11px]">
+                              {col.key === '_index' ? rIdx + 1 : (row[col.key] !== undefined && row[col.key] !== null ? String(row[col.key]) : '-')}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </div>
           )}
-        </div>
-
-        {/* PASO 4: ACCIÓN PRINCIPAL DE DESCARGA */}
-        <div className="p-6 md:p-8 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-slate-500 font-medium text-center sm:text-left">
-            La descarga se generará de forma segura y quedará registrada en la bitácora de auditoría.
-          </p>
-
-          <button
-            type="button"
-            onClick={handleExecuteExport}
-            disabled={isExporting || totalFound === 0}
-            className="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold rounded-xl md:rounded-2xl shadow-lg shadow-emerald-100 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 active:scale-95 cursor-pointer"
-          >
-            {isExporting ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                <span>Generando Archivo...</span>
-              </>
-            ) : (
-              <>
-                <Download size={18} />
-                <span>Descargar Archivo {format.toUpperCase()}</span>
-              </>
-            )}
-          </button>
         </div>
 
       </div>
 
-      {/* 3. AUDIT LOGS MODAL DRAWER */}
+      {/* 3. AUDIT LOGS MODAL DRAWER — INTHALY BRANDING & MODALPORTAL */}
       {showAuditDrawer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-3xl rounded-2xl md:rounded-[2rem] shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[85vh]">
-            
-            <div className="p-6 bg-slate-900 text-white flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
-                  <History size={18} />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold">Historial y Auditoría de Descargas</h3>
-                  <p className="text-xs text-slate-400 font-medium">Trazabilidad de exportaciones generadas en la empresa</p>
-                </div>
-              </div>
-              <button onClick={() => setShowAuditDrawer(false)} className="p-2 text-white/60 hover:text-white bg-white/10 rounded-xl">
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="p-6 overflow-y-auto custom-scrollbar flex-1">
-              {isAuditLoading ? (
-                <div className="py-12 text-center text-xs font-bold text-slate-400">Cargando bitácora de auditoría...</div>
-              ) : auditLogs.length === 0 ? (
-                <div className="py-12 text-center space-y-2 text-slate-400">
-                  <FileText size={32} className="mx-auto text-slate-300" />
-                  <p className="text-xs font-bold text-slate-600">No hay descargas registradas recientemente</p>
-                  <p className="text-[11px]">Cada vez que descargues un reporte quedará registrado aquí para fines de auditoría.</p>
-                </div>
-              ) : (
-                <div className="divide-y divide-slate-100">
-                  {auditLogs.map((log) => (
-                    <div key={log.id} className="py-3.5 flex items-center justify-between gap-4">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-800">{log.reportTitle}</span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase">
-                            {log.format}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-400 font-medium">
-                          Descargado por <strong className="text-slate-600">{log.userName}</strong> • {new Date(log.createdAt).toLocaleString('es-PE')}
-                        </p>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span className="text-xs font-bold text-slate-800">{log.recordsCount}</span>
-                        <p className="text-[10px] text-slate-400 font-medium">registros</p>
-                      </div>
+        <ModalPortal>
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 font-sans">
+            <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[85vh]">
+              
+              {/* Header Inthaly Ops Branding */}
+              <div className="px-5 py-4 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 text-white flex items-center justify-between shrink-0 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm text-white flex items-center justify-center shadow-inner">
+                    <History size={18} />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm sm:text-base font-bold leading-none">Auditoría de Descargas</h3>
+                      <span className="text-[10px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full">
+                        Trazabilidad Oficial
+                      </span>
                     </div>
-                  ))}
+                    <p className="text-[11px] text-blue-100 mt-1">
+                      Bitácora de reportes exportados en {auxData.company?.name || 'Inthaly OPS'}
+                    </p>
+                  </div>
                 </div>
-              )}
-            </div>
+                <button 
+                  onClick={() => setShowAuditDrawer(false)} 
+                  className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowAuditDrawer(false)}
-                className="px-6 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-xl"
-              >
-                Cerrar
-              </button>
-            </div>
+              {/* Body */}
+              <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar flex-1 space-y-2.5">
+                {isAuditLoading ? (
+                  <div className="py-12 text-center space-y-2">
+                    <Loader2 size={24} className="animate-spin text-blue-600 mx-auto" />
+                    <p className="text-xs font-semibold text-slate-500">Consultando bitácora de auditoría...</p>
+                  </div>
+                ) : auditLogs.length === 0 ? (
+                  <div className="py-12 text-center space-y-2 text-slate-400">
+                    <div className="w-12 h-12 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto">
+                      <FileSpreadsheet size={24} />
+                    </div>
+                    <p className="text-xs font-bold text-slate-700">Sin descargas registradas recientemente</p>
+                    <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+                      Cada vez que generes y descargues un archivo oficial, quedará auditado con usuario, fecha y filtros.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {auditLogs.map((log) => {
+                      const isExcel = log.format === 'excel' || log.format === 'xlsx'
+                      return (
+                        <div 
+                          key={log.id} 
+                          className="p-3 sm:p-3.5 bg-slate-50/70 hover:bg-blue-50/40 rounded-xl border border-slate-200/80 transition-all flex items-center justify-between gap-3 group"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                              isExcel ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
+                            }`}>
+                              {isExcel ? <FileSpreadsheet size={16} /> : <FileText size={16} />}
+                            </div>
 
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-bold text-slate-800 truncate">
+                                  {log.reportTitle || log.reportId}
+                                </span>
+                                <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                  isExcel 
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80' 
+                                    : 'bg-blue-50 text-blue-700 border-blue-200/80'
+                                }`}>
+                                  {log.format}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 font-normal mt-0.5">
+                                Generado por <strong className="text-slate-700 font-semibold">{log.userName}</strong> • {new Date(log.createdAt).toLocaleString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <span className="text-xs font-bold text-slate-800 bg-white px-2 py-0.5 rounded-md border border-slate-200 shadow-xs">
+                              {log.recordsCount} {log.recordsCount === 1 ? 'fila' : 'filas'}
+                            </span>
+                            <div className="text-[10px] text-emerald-600 font-semibold flex items-center justify-end gap-1 mt-1">
+                              <CheckCircle2 size={11} />
+                              <span>Auditado</span>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Footer Inthaly Ops Branding */}
+              <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between shrink-0">
+                <span className="text-[11px] text-slate-400 font-medium">
+                  {auditLogs.length} eventos registrados
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAuditDrawer(false)}
+                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-blue-200 active:scale-95 cursor-pointer"
+                >
+                  Cerrar
+                </button>
+              </div>
+
+            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
     </div>

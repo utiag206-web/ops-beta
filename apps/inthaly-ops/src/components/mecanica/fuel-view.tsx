@@ -405,18 +405,18 @@ export function FuelView({
   const anuladosCount = records.filter(r => r.status === 'anulado').length
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-12">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 bg-white p-5 sm:p-7 rounded-2xl sm:rounded-[2rem] shadow-sm border border-slate-100">
-        <div className="flex items-center gap-4 sm:gap-5">
-          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-amber-100 text-amber-600 rounded-2xl sm:rounded-[2rem] flex items-center justify-center shadow-sm shrink-0">
-            <Fuel size={26} className="sm:w-8 sm:h-8" />
+    <div className="space-y-3.5 sm:space-y-4 pb-8">
+      {/* Header Compacto Empresarial */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+        <div className="flex items-center gap-3 text-left w-full md:w-auto">
+          <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-amber-100/60">
+            <Fuel size={20} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-800 tracking-tight leading-tight">
+            <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
               {title}
             </h1>
-            <p className="text-slate-500 font-medium text-xs sm:text-sm mt-0.5 sm:mt-1">
+            <p className="text-slate-500 font-medium text-xs">
               {subtitle}
             </p>
           </div>
@@ -425,9 +425,9 @@ export function FuelView({
         {canCreate && (
           <button 
             onClick={handleOpenCreate}
-            className="w-full md:w-auto bg-amber-500 hover:bg-amber-600 text-white px-5 sm:px-7 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-100 active:scale-95 text-xs sm:text-sm cursor-pointer"
+            className="w-full md:w-auto h-9 bg-amber-600 hover:bg-amber-700 text-white px-4 rounded-xl font-bold transition-all inline-flex items-center justify-center gap-2 shadow-xs active:scale-95 text-xs cursor-pointer"
           >
-            <Plus size={18} strokeWidth={2.5} />
+            <Plus size={16} strokeWidth={2.5} />
             <span>Registrar Combustible</span>
           </button>
         )}
@@ -435,51 +435,50 @@ export function FuelView({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <Fuel size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/60">
+            <Fuel size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Total Galones</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{totalGallons.toFixed(1)} <span className="text-xs font-normal text-slate-400">Gal</span></p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Total Galones</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{totalGallons.toFixed(1)} <span className="text-xs font-normal text-slate-400">Gal</span></p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <Clock size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/60">
+            <Clock size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Horas Operadas</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{totalHours.toFixed(1)} <span className="text-xs font-normal text-slate-400">hrs</span></p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Horas Operadas</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{totalHours.toFixed(1)} <span className="text-xs font-normal text-slate-400">hrs</span></p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <TrendingUp size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/60">
+            <TrendingUp size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Ratio Promedio</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{avgRatio} <span className="text-xs font-normal text-slate-400">Gal/h</span></p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Ratio Promedio</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{avgRatio} <span className="text-xs font-normal text-slate-400">Gal/h</span></p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <BarChart3 size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100/60">
+            <BarChart3 size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Abastecimientos</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{activeRecords.length}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Abastecimientos</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{activeRecords.length}</p>
           </div>
         </div>
       </div>
-
       {/* Main Table Container */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
         {/* Filter / Search Bar */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 bg-slate-50/40">
+        <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-slate-50/40">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input 

@@ -32,7 +32,7 @@ function DebouncedTextInput({
 
   return (
     <div className="space-y-1 col-span-full">
-      <label className="text-xs font-black uppercase tracking-tight text-slate-700 flex items-center gap-2">
+      <label className="text-[11px] font-semibold text-slate-700 flex items-center gap-1.5">
         <Search size={14} className="text-blue-600" />
         {schema.label}
       </label>
@@ -41,7 +41,7 @@ function DebouncedTextInput({
         placeholder={schema.placeholder || 'Escribe para filtrar predictivamente...'}
         value={localValue}
         onChange={(e) => setLocalValue(e.target.value)}
-        className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all placeholder:text-slate-400"
+        className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 transition-all placeholder:text-slate-400"
       />
     </div>
   )
@@ -116,7 +116,7 @@ export function DynamicFilterField({
                 type="date"
                 value={startDate || ''}
                 onChange={(e) => onChange('startDate', e.target.value)}
-                className="w-full mt-1 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all"
+                className="w-full mt-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 transition-all"
               />
             </div>
             <div>
@@ -125,7 +125,7 @@ export function DynamicFilterField({
                 type="date"
                 value={endDate || ''}
                 onChange={(e) => onChange('endDate', e.target.value)}
-                className="w-full mt-1 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all"
+                className="w-full mt-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 transition-all"
               />
             </div>
           </div>
@@ -154,7 +154,7 @@ export function DynamicFilterField({
           <select
             value={value || 'all'}
             onChange={(e) => onChange(schema.key, e.target.value)}
-            className="w-full mt-1 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all"
+            className="w-full mt-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 transition-all"
           >
             {(schema.options || [{ label: 'Todos', value: 'all' }]).map(opt => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -176,7 +176,7 @@ export function DynamicFilterField({
           <select
             value={value || 'all'}
             onChange={(e) => onChange(schema.key || 'area', e.target.value)}
-            className="w-full mt-1 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all"
+            className="w-full mt-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 transition-all"
           >
             <option value="all">Todas las Áreas</option>
             {SYSTEM_AREAS.map(a => (
@@ -199,7 +199,7 @@ export function DynamicFilterField({
           <select
             value={value || 'all'}
             onChange={(e) => onChange(schema.key || 'warehouseId', e.target.value)}
-            className="w-full mt-1 p-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-800 outline-none focus:border-blue-500 focus:bg-white transition-all"
+            className="w-full mt-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 outline-none focus:border-blue-500 transition-all"
           >
             <option value="all">Todos los Almacenes ({auxData.warehouses.length})</option>
             {auxData.warehouses.map(w => (

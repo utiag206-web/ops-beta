@@ -1,22 +1,7 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-import { WifiOff, RefreshCw, ArrowLeft, AlertCircle, Layers, ChevronDown, ChevronUp, CheckCircle2, ClipboardList, Clock, Users, Package, Wallet } from 'lucide-react'
-import Link from 'next/link'
-
-function isNetworkOrOfflineError(error?: Error) {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) return true
-  const msg = error?.message || ''
-  const name = error?.name || ''
-  return (
-    msg.includes('Failed to fetch') ||
-    msg.includes('NetworkError') ||
-    msg.includes('Load failed') ||
-    msg.includes('Offline') ||
-    msg.includes('offline') ||
-    (name === 'TypeError' && msg.includes('fetch'))
-  )
-}
+import React, { useState } from 'react'
+import { RefreshCw, AlertCircle, Layers, ChevronDown, ChevronUp } from 'lucide-react'
 
 export default function MainSectionError({
   error,
@@ -26,10 +11,7 @@ export default function MainSectionError({
   reset: () => void
 }) {
   const [showDetails, setShowDetails] = useState(false)
-  const [isCheckingPing, setIsCheckingPing] = useState(false)
-  const [pingStatus, setPingStatus] = useState<string | null>(null)
-
-  const isOffline = isNetworkOrOfflineError(error)
+  const [isRetrying, setIsRetrying] = useState(false)
 
   const isChunkError = Boolean(
     error?.name === 'ChunkLoadError' ||
@@ -38,26 +20,7 @@ export default function MainSectionError({
   )
 
   const handleRetry = async () => {
-    setIsCheckingPing(true)
-    setPingStatus(null)
-
-    // Si es offline, intentar verificar si ya hay conectividad real con el servidor
-    if (isOffline) {
-      try {
-        const pingRes = await fetch('/api/offline-sync', { method: 'HEAD', cache: 'no-store' })
-        if (pingRes.ok || pingRes.status < 500) {
-          setPingStatus('online')
-          setTimeout(() => {
-            window.location.reload()
-          }, 400)
-          return
-        }
-      } catch (_) {
-        setPingStatus('still_offline')
-        setIsCheckingPing(false)
-        return
-      }
-    }
+    setIsRetrying(true)
 
     if (isChunkError) {
       if (typeof caches !== 'undefined') {
@@ -78,7 +41,7 @@ export default function MainSectionError({
     } catch {
       window.location.reload()
     } finally {
-      setIsCheckingPing(false)
+      setIsRetrying(false)
     }
   }
 
@@ -88,113 +51,47 @@ export default function MainSectionError({
         
         {/* Icono de estado */}
         <div className={`w-14 h-14 mx-auto rounded-2xl flex items-center justify-center ${
-          isOffline 
-            ? 'bg-amber-500/10 border border-amber-500/20 text-amber-500' 
-            : isChunkError 
+          isChunkError 
             ? 'bg-blue-500/10 border border-blue-500/20 text-blue-500' 
             : 'bg-rose-500/10 border border-rose-500/20 text-rose-500'
         }`}>
-          {isOffline ? <WifiOff size={28} /> : isChunkError ? <Layers size={28} /> : <AlertCircle size={28} />}
+          {isChunkError ? <Layers size={28} /> : <AlertCircle size={28} />}
         </div>
 
         {/* Textos contextuales */}
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-tight uppercase mb-1 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/50">
-            {isOffline ? '⚡ Modo Fuera de Línea' : isChunkError ? 'Nueva versión' : 'Aviso del sistema'}
-          </div>
           <h2 className="text-lg font-black text-slate-800 dark:text-white tracking-tight">
-            {isOffline 
-              ? 'Módulo en Espera de Sincronización' 
-              : isChunkError 
-              ? 'Recompilación de módulo requerida'
-              : 'Inconveniente al cargar esta sección'}
+            {isChunkError ? 'Actualización de módulo requerida' : 'Inconveniente temporal en esta vista'}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
-            {isOffline
-              ? 'Estás operando fuera de línea. Si este módulo requiere datos en vivo que aún no se descargaron, puedes volver a tu pantalla anterior o continuar trabajando en los módulos con soporte local.'
-              : isChunkError
+            {isChunkError
               ? 'Se ha detectado una nueva versión de este módulo. Pulsa «Recargar módulo» para sincronizar.'
-              : 'Ocurrió un contratiempo temporal al procesar el contenido de esta sección. Puedes reintentar la operación o volver a tu pantalla previa.'}
+              : 'Ocurrió un contratiempo al procesar esta pantalla. Puedes reintentar la operación o volver al panel principal.'}
           </p>
         </div>
 
-        {/* Accesos directos a módulos con soporte local completo si estamos offline */}
-        {isOffline && (
-          <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/60 rounded-xl p-3 text-left space-y-2">
-            <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider block">
-              Módulos con soporte local completo:
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              <Link 
-                href="/tareo"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 transition-colors"
-              >
-                <ClipboardList size={12} className="text-blue-500" /> Tareo
-              </Link>
-              <Link 
-                href="/attendance"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 transition-colors"
-              >
-                <Clock size={12} className="text-emerald-500" /> Asistencia
-              </Link>
-              <Link 
-                href="/workers"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 transition-colors"
-              >
-                <Users size={12} className="text-purple-500" /> Personal
-              </Link>
-              <Link 
-                href="/requerimientos"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 transition-colors"
-              >
-                <Package size={12} className="text-amber-500" /> Requerimientos
-              </Link>
-              <Link 
-                href="/caja-chica"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-400 transition-colors"
-              >
-                <Wallet size={12} className="text-teal-500" /> Caja Chica
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {/* Feedback de comprobación de señal */}
-        {pingStatus === 'still_offline' && (
-          <div className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-700 dark:text-slate-300 font-medium">
-            Continuando en modo fuera de línea. Tus datos y formularios locales están habilitados.
-          </div>
-        )}
-        {pingStatus === 'online' && (
-          <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] text-emerald-800 dark:text-emerald-300 font-medium flex items-center justify-center gap-1.5">
-            <CheckCircle2 size={13} /> Señal detectada. Actualizando datos en vivo...
-          </div>
-        )}
-
-        {/* Botones de acción sin atrapamiento */}
+        {/* Botones de acción */}
         <div className="flex flex-col sm:flex-row gap-2 pt-1 justify-center">
           <button
             type="button"
+            disabled={isRetrying}
+            onClick={handleRetry}
+            className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-all shadow-xs cursor-pointer active:scale-95"
+          >
+            <RefreshCw size={13} className={isRetrying ? 'animate-spin' : ''} />
+            <span>{isChunkError ? 'Recargar módulo' : 'Reintentar'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
-              if (typeof window !== 'undefined' && window.history.length > 1) {
-                window.history.back()
-              } else {
+              if (typeof window !== 'undefined') {
                 window.location.href = '/dashboard'
               }
             }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600 font-bold text-xs shadow-2xs transition-all active:scale-95 cursor-pointer"
           >
-            <ArrowLeft size={13} /> Volver a la pantalla anterior
-          </button>
-          
-          <button
-            type="button"
-            disabled={isCheckingPing}
-            onClick={handleRetry}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer"
-          >
-            <RefreshCw size={13} className={isCheckingPing ? 'animate-spin' : ''} />
-            {isCheckingPing ? 'Comprobando señal...' : isOffline ? 'Sincronizar datos en línea' : isChunkError ? 'Recargar módulo' : 'Reintentar'}
+            Volver al Dashboard
           </button>
         </div>
 

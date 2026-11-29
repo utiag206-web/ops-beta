@@ -405,13 +405,10 @@ export function PlantDashboard({ companyId, initialBatches, persistToServer = fa
   return (
     <div className="space-y-6">
       {/* Header aligned with INTHALY OPS Branding */}
-      <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between gap-4 items-center">
+      <div className="bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100 flex flex-col md:flex-row justify-between gap-3 items-start md:items-center">
         <div>
-          <h1 className="text-2xl font-black text-slate-800 flex items-center gap-3">
-            <div className="bg-blue-100 text-blue-600 p-2.5 rounded-xl"><Factory size={24} /></div>
-            Control de Planta y Mineral
-          </h1>
-          <p className="text-sm mt-2 text-slate-500 font-medium">Gestión y trazabilidad de ingresos, muestreo y leyes.</p>
+          <div className="flex items-center gap-3 text-left w-full md:w-auto"><div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-blue-100/60"><Factory size={20} /></div><div><h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">Control de Planta y Mineral</h1>
+          <p className="text-xs text-slate-500 font-medium mt-0.5">Gestión y trazabilidad de ingresos, muestreo y leyes.</p></div></div>
         </div>
         <div className="flex gap-3 items-center w-full md:w-auto">
           <div className="relative flex-1 md:flex-none">
@@ -424,7 +421,7 @@ export function PlantDashboard({ companyId, initialBatches, persistToServer = fa
               className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:border-blue-500 focus:bg-white transition-all text-slate-800"
             />
           </div>
-          <button onClick={() => setIsReceptionModalOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-black text-sm flex items-center gap-2 transition-all shadow-lg shadow-blue-600/20 whitespace-nowrap">
+          <button onClick={() => setIsReceptionModalOpen(true)} className="h-9 px-4 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center justify-center gap-2 shadow-xs shadow-blue-200 transition-all active:scale-95 cursor-pointer whitespace-nowrap">
             <Plus size={18} /> Nuevo Ingreso
           </button>
         </div>

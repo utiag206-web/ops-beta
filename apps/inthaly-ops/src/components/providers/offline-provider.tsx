@@ -81,7 +81,7 @@ export function OfflineProvider({ children }: { children: React.ReactNode }) {
           navigator.serviceWorker.getRegistrations().then(regs => {
             regs.forEach(r => r.unregister())
           }).catch(() => {})
-        } else if (!isPublicOrAuthPath(path)) {
+        } else {
           const registerSW = () => {
             navigator.serviceWorker
               .register('/sw.js')

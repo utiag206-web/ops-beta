@@ -13,7 +13,7 @@ export function AddPPEContainer({ workers }: { workers: any[] }) {
  <>
  <button 
  onClick={() => setIsOpen(true)}
- className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-md active:scale-95"
+ className="w-full md:w-auto h-9 bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-xl font-bold text-xs inline-flex items-center justify-center gap-2 shadow-xs shadow-blue-200 transition-all active:scale-95 cursor-pointer"
  >
  <Plus size={18} />
  Registrar Entrega

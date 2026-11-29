@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { getUserSession, getStrictCompanyId, applyIsolation } from '@/lib/auth'
 import { getCompanyTimezone } from '@/lib/date-utils'
 import { ExportFilterValues, ReportPreviewResult, ExportResult, ExportAuditItem } from '@/lib/export-center/types'
+import { REPORT_REGISTRY } from '@/lib/export-center/registry'
 
 // Helper for official corporate position and role names
 function formatOfficialPosition(positionOrRole: string | null | undefined): string {
@@ -38,13 +39,13 @@ export async function getExportAuxiliaryData() {
 
   const [workersQuery, usersQuery, warehousesQuery, companyQuery] = await Promise.all([
     applyIsolation(
-      supabase.from('workers').select('id, name, last_name, user_id, email, dni, document_number, position, area, status, worker_personal(area, dni)'),
+      supabase.from('workers').select('id, name, last_name, dni, document_number, position, status, guardia, work_system'),
       companyId,
       extendedUser.role_id
     ).order('name', { ascending: true }),
 
     applyIsolation(
-      supabase.from('users').select('id, name, email, dni, document_number, role_id, area'),
+      supabase.from('users').select('id, name, email, role_id, area, worker_id'),
       companyId,
       extendedUser.role_id
     ).order('name', { ascending: true }),
@@ -63,22 +64,19 @@ export async function getExportAuxiliaryData() {
 
   // 1. Add All Real Workers from workers table (including regular non-user collaborators)
   ;(workersQuery.data || []).forEach((w: any) => {
-    const pers = Array.isArray(w.worker_personal) ? w.worker_personal[0] : w.worker_personal
-    const effArea = w.area || pers?.area || 'General'
     const fullName = `${w.name || ''} ${w.last_name || ''}`.trim() || 'Colaborador'
-    const doc = w.dni || w.document_number || w.documentNumber || pers?.dni || '-'
+    const doc = w.dni || w.document_number || '-'
     seenIds.add(w.id)
-    if (w.user_id) seenIds.add(w.user_id)
 
     workerList.push({
       id: w.id,
       name: w.name || '',
-      user_id: w.user_id || null,
-      email: w.email || null,
+      user_id: null,
+      email: null,
       fullName,
       dni: doc,
       position: formatOfficialPosition(w.position),
-      area: effArea,
+      area: 'Operaciones',
       status: w.status || 'active'
     })
   })
@@ -87,23 +85,36 @@ export async function getExportAuxiliaryData() {
   ;(usersQuery.data || []).forEach((u: any) => {
     if (seenIds.has(u.id)) return
 
-    // Smart Match: Check if this user is already in workerList (by user_id, email, or first/full name)
+    // Link if user points directly to worker_id
+    if (u.worker_id && seenIds.has(u.worker_id)) {
+      const match = workerList.find(w => w.id === u.worker_id)
+      if (match) {
+        match.user_id = u.id
+        match.email = u.email
+        if (u.role_id) match.position = formatOfficialPosition(u.role_id)
+        if (u.area) match.area = u.area
+      }
+      seenIds.add(u.id)
+      return
+    }
+
+    // Smart Match: Check if this user is already in workerList (by email or first/full name)
     const existingWorker = workerList.find(w => 
-      (w.user_id && w.user_id === u.id) ||
       (u.email && w.email && w.email.toLowerCase() === u.email.toLowerCase()) ||
       (u.name && w.fullName.toLowerCase().includes(u.name.toLowerCase().trim())) ||
       (u.name && w.name && u.name.toLowerCase().trim().startsWith(w.name.toLowerCase().trim()))
     )
 
     if (existingWorker) {
-      // Upgrade existing worker with user's official role & area
       if (u.role_id) existingWorker.position = formatOfficialPosition(u.role_id)
       if (u.area) existingWorker.area = u.area
+      existingWorker.user_id = u.id
+      existingWorker.email = u.email
       seenIds.add(u.id)
       return
     }
 
-    const doc = u.dni || u.document_number || '-'
+    const doc = '-'
     seenIds.add(u.id)
 
     workerList.push({
@@ -1962,13 +1973,17 @@ export async function fetchReportData(actionKey: string, filters: ExportFilterVa
     const result = await queryReportDataset(actionKey, filters, companyId, extendedUser.role_id, timezone)
 
     // Auditar la exportación
+    const registeredReport = REPORT_REGISTRY.find(r => r.id === actionKey || r.id === actionKey.toLowerCase() || (r as any).actionKey === actionKey)
+    const reportTitle = registeredReport?.title || actionKey.replace('export_', '').toUpperCase()
+    const reportCategory = registeredReport?.categoryLabel || registeredReport?.category || 'export-center'
+
     await logExportAudit({
       companyId,
       userId: extendedUser.id,
       userName: extendedUser.display_name || extendedUser.email || 'Usuario',
       reportId: actionKey,
-      reportTitle: actionKey.replace('export_', '').toUpperCase(),
-      category: 'export-center',
+      reportTitle,
+      category: reportCategory,
       format: filters.format || 'excel',
       filters,
       recordsCount: result.data.length,

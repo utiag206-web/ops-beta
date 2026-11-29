@@ -91,12 +91,12 @@ export function BonusList({ bonuses: initialBonuses, isWorker = false, isAdmin =
  <table className="w-full text-left">
  <thead>
  <tr className="bg-slate-50/50 border-b border-slate-100">
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight">Colaborador</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight">Concepto</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight">Fecha</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight">Monto</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight text-center">Estado</th>
- <th className="py-5 px-6 text-[11px] font-bold text-slate-400 tracking-tight text-right">Acciones</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight">Colaborador</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight">Concepto</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight">Fecha</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight">Monto</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight text-center">Estado</th>
+ <th className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-tight text-right">Acciones</th>
  </tr>
  </thead>
  <tbody className="divide-y divide-slate-50">
@@ -105,7 +105,7 @@ export function BonusList({ bonuses: initialBonuses, isWorker = false, isAdmin =
  const isPago = bonus.type === 'pago'
  return (
  <tr key={bonus.id} className="hover:bg-slate-50/30 transition-colors group">
- <td className="py-5 px-6">
+ <td className="px-4 py-2.5">
  <div className="flex items-center gap-3">
  <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
  isBono ? 'bg-orange-50 text-orange-600' : 
@@ -120,7 +120,7 @@ export function BonusList({ bonuses: initialBonuses, isWorker = false, isAdmin =
  </div>
  </div>
  </td>
- <td className="py-5 px-6">
+ <td className="px-4 py-2.5">
  <div className="flex flex-col">
  <span className="text-sm font-bold text-slate-700 tracking-tight">{bonus.bonus_type}</span>
  <span className={`text-[9px] font-black w-fit mt-1 px-2 py-0.5 rounded tracking-wider ${
@@ -132,13 +132,13 @@ export function BonusList({ bonuses: initialBonuses, isWorker = false, isAdmin =
  </span>
  </div>
  </td>
- <td className="py-5 px-6">
+ <td className="px-4 py-2.5">
  <span className="text-sm font-bold text-slate-500">{new Date(bonus.date).toLocaleDateString()}</span>
  </td>
- <td className="py-5 px-6">
+ <td className="px-4 py-2.5">
  <span className="text-sm font-bold text-slate-800">S/ {Number(bonus.amount).toFixed(2)}</span>
  </td>
- <td className="py-5 px-6 text-center">
+ <td className="px-4 py-2.5 text-center">
  <button
  onClick={() => handleToggleStatus(bonus.id, bonus.status)}
  disabled={!isAdmin || loadingId === bonus.id}
@@ -153,7 +153,7 @@ export function BonusList({ bonuses: initialBonuses, isWorker = false, isAdmin =
  {bonus.status === 'paid' ? 'Pagado' : 'Pendiente'}
  </button>
  </td>
- <td className="py-5 px-6 text-right">
+ <td className="px-4 py-2.5 text-right">
  <div className="flex items-center justify-end gap-1">
  <button
  onClick={() => setSelectedViewBonus(bonus)}

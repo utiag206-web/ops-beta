@@ -217,6 +217,69 @@ export function ChecklistView({
     if (persistToServer) {
       setIsSubmitting(true)
       try {
+        if (!isOnline) {
+          if (editingItem) {
+            const updatedItem: ChecklistItem = {
+              ...editingItem,
+              equipment_name: form.equipment_name,
+              equipment_code: form.equipment_code.toUpperCase(),
+              equipment_type: editingItem.equipment_type || equipmentType,
+              inspector: form.inspector,
+              date: form.date,
+              turn: form.turn,
+              status: editingItem.status === 'anulado' ? 'anulado' : calculatedStatus,
+              checks: form.checks,
+              observations: form.observations || null
+            }
+            setItems(prev => {
+              const next = prev.map(item => item.id === editingItem.id ? updatedItem : item)
+              if (typeof window !== 'undefined') localStorage.setItem(scopedKey, JSON.stringify(next))
+              return next
+            })
+            await addOperationToQueue({
+              id: uuidv4(),
+              entity: 'mecanica',
+              action: 'update_checklist',
+              payload: { id: editingItem.id, updates: form },
+              company_id: companyId || 'default'
+            })
+            toast.info('Sin conexión. Checklist actualizado localmente.')
+          } else {
+            const newId = `chk-${uuidv4()}`
+            const newItem: ChecklistItem = {
+              id: newId,
+              company_id: companyId || 'default',
+              equipment_name: form.equipment_name,
+              equipment_code: form.equipment_code.toUpperCase(),
+              equipment_type: equipmentType,
+              inspector: form.inspector,
+              date: form.date,
+              turn: form.turn,
+              status: calculatedStatus,
+              checks: form.checks,
+              observations: form.observations || null,
+              created_at: new Date().toISOString()
+            }
+            setItems(prev => {
+              const next = [newItem, ...prev]
+              if (typeof window !== 'undefined') localStorage.setItem(scopedKey, JSON.stringify(next))
+              return next
+            })
+            await addOperationToQueue({
+              id: uuidv4(),
+              entity: 'mecanica',
+              action: 'create_checklist',
+              payload: newItem,
+              company_id: companyId || 'default'
+            })
+            toast.info('Sin conexión. Checklist guardado localmente.')
+          }
+          triggerSync()
+          setIsModalOpen(false)
+          setEditingItem(null)
+          return
+        }
+
         if (editingItem) {
           const res = await updateChecklistRecord(editingItem.id, {
             equipment_name: form.equipment_name,
@@ -372,19 +435,19 @@ export function ChecklistView({
   const anuladosCount = items.filter(i => i.status === 'anulado').length
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-12">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 bg-white p-5 sm:p-7 rounded-2xl sm:rounded-[2rem] shadow-sm border border-slate-100">
-        <div className="flex items-center gap-4 sm:gap-5">
-          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-teal-100 text-teal-600 rounded-2xl sm:rounded-[2rem] flex items-center justify-center shadow-sm shrink-0">
-            <ClipboardCheck size={26} className="sm:w-8 sm:h-8" />
+    <div className="space-y-3.5 sm:space-y-4 pb-8">
+      {/* Header Compacto Empresarial */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+        <div className="flex items-center gap-3 text-left w-full md:w-auto">
+          <div className="w-10 h-10 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-teal-100/60">
+            <ClipboardCheck size={20} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-800 tracking-tight leading-tight">
+            <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
               Checklists Pre-Operacionales
             </h1>
-            <p className="text-slate-500 font-medium text-xs sm:text-sm mt-0.5 sm:mt-1">
-              Inspecciones diarias obligatorias de 10 puntos críticos antes del inicio de turno de cada equipo.
+            <p className="text-slate-500 font-medium text-xs">
+              Inspecciones diarias obligatorias de 10 puntos críticos por turno.
             </p>
           </div>
         </div>
@@ -392,9 +455,9 @@ export function ChecklistView({
         {canCreate && (
           <button 
             onClick={handleOpenCreate}
-            className="w-full md:w-auto bg-teal-600 hover:bg-teal-700 text-white px-5 sm:px-7 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-teal-100 active:scale-95 text-xs sm:text-sm cursor-pointer"
+            className="w-full md:w-auto h-9 bg-teal-600 hover:bg-teal-700 text-white px-4 rounded-xl font-bold transition-all inline-flex items-center justify-center gap-2 shadow-xs active:scale-95 text-xs cursor-pointer"
           >
-            <Plus size={18} strokeWidth={2.5} />
+            <Plus size={16} strokeWidth={2.5} />
             <span>Nuevo Checklist</span>
           </button>
         )}
@@ -402,51 +465,50 @@ export function ChecklistView({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
-            <ClipboardCheck size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 border border-teal-100/60">
+            <ClipboardCheck size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Total Inspecciones</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{totalChecks}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Total Inspecciones</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{totalChecks}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/60">
+            <CheckCircle2 size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Aptos / Operativos</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{aprobados}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Aptos / Operativos</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{aprobados}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <AlertCircle size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/60">
+            <AlertCircle size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Observados</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{observados}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Observados</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{observados}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <XCircle size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100/60">
+            <XCircle size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Rechazados</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{rechazados}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Inoperativos</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{rechazados}</p>
           </div>
         </div>
       </div>
-
       {/* Main Table Container */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
         {/* Search & Status Filter */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 bg-slate-50/40">
+        <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-slate-50/40">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input 

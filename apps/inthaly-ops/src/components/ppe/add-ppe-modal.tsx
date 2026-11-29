@@ -4,6 +4,9 @@ import { useState } from 'react'
 import { Package, Calendar, User, X, Loader2, Save } from 'lucide-react'
 import { createPPEDelivery } from '@/app/(main)/ppe/actions'
 import { ModalPortal } from '@/components/ui/modal-portal'
+import { addOperationToQueue } from '@/lib/offline-sync'
+import { v4 as uuidv4 } from 'uuid'
+import { toast } from 'sonner'
 
 interface AddPPEDeliveryModalProps {
  workers: any[]
@@ -32,18 +35,45 @@ export function AddPPEDeliveryModal({ workers, onSuccess, onClose }: AddPPEDeliv
  }
 
  try {
- const result = await createPPEDelivery({ worker_id, ppe_type, delivery_date })
- if (result.success) {
- onSuccess()
- onClose()
- } else {
- setError(result.error || 'Error al registrar la entrega')
- }
- } catch (err) {
- setError('Error inesperado')
- } finally {
- setIsPending(false)
- }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      await addOperationToQueue({
+        id: uuidv4(),
+        entity: 'ppe',
+        action: 'create_delivery',
+        payload: { worker_id, ppe_type, delivery_date },
+        company_id: 'default'
+      })
+      toast.info('Sin conexión. Entrega de EPP guardada localmente.')
+      onSuccess()
+      onClose()
+      return
+    }
+    const result = await createPPEDelivery({ worker_id, ppe_type, delivery_date })
+    if (result.success) {
+      toast.success('Entrega de EPP registrada')
+      onSuccess()
+      onClose()
+    } else {
+      setError(result.error || 'Error al registrar la entrega')
+    }
+  } catch (err: any) {
+    if (err && err.message && (err.message.includes('fetch') || err.message.includes('Network'))) {
+      await addOperationToQueue({
+        id: uuidv4(),
+        entity: 'ppe',
+        action: 'create_delivery',
+        payload: { worker_id, ppe_type, delivery_date },
+        company_id: 'default'
+      })
+      toast.info('Sin conexión. Entrega de EPP guardada localmente.')
+      onSuccess()
+      onClose()
+    } else {
+      setError('Error al registrar entrega')
+    }
+  } finally {
+    setIsPending(false)
+  }
  }
 
  return (

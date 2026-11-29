@@ -78,33 +78,35 @@ export function AssetsList({ initialAssets }: { initialAssets: Asset[] }) {
 
  return (
  <div className="space-y-6">
- <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
- <div>
- <h1 className="text-2xl font-bold text-slate-800 tracking-tight flex items-center gap-3">
- <div className="bg-blue-100 p-2 rounded-xl">
- <Package className="text-blue-600" size={24} />
- </div>
- Gestión de Activos
- </h1>
- <p className="text-slate-500 font-medium text-sm mt-1">Equipos y herramientas de alto valor.</p>
- </div>
- <div className="flex flex-wrap gap-2 w-full md:w-auto">
- <button 
- onClick={() => router.push('/assets/import')}
- className="flex-1 md:flex-none bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-5 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all active:scale-95 text-xs shadow-sm"
- >
- <FileSpreadsheet size={16} />
- <span>Importar</span>
- </button>
- <button 
- onClick={() => setIsModalOpen(true)}
- className="flex-1 md:flex-none bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 text-xs"
- >
- <Plus size={16} strokeWidth={2.5} />
- <span>Registrar Activo</span>
- </button>
- </div>
- </div>
+  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+    <div className="flex items-center gap-3 text-left w-full md:w-auto">
+      <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-blue-100/60">
+        <Package size={20} />
+      </div>
+      <div>
+        <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
+          Gestión de Activos
+        </h1>
+        <p className="text-slate-500 font-medium text-xs">Equipos y herramientas de alto valor.</p>
+      </div>
+    </div>
+    <div className="flex flex-wrap gap-2 w-full md:w-auto">
+      <button 
+        onClick={() => router.push('/assets/import')}
+        className="flex-1 md:flex-none h-9 px-3.5 rounded-xl font-bold text-xs border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-95 cursor-pointer"
+      >
+        <FileSpreadsheet size={16} />
+        <span>Importar</span>
+      </button>
+      <button 
+        onClick={() => setIsModalOpen(true)}
+        className="flex-1 md:flex-none h-9 px-4 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center justify-center gap-2 shadow-xs shadow-blue-200 transition-all active:scale-95 cursor-pointer"
+      >
+        <Plus size={16} strokeWidth={2.5} />
+        <span>Registrar Activo</span>
+      </button>
+    </div>
+  </div>
 
  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
  <div className="md:col-span-2 relative">

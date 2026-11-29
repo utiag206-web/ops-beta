@@ -2,7 +2,7 @@
 // Universal Offline Navigation, Static Asset Pre-caching & Sanitized Cache-API Match Architecture
 
 const CACHE_PREFIX = 'inthaly-ops'
-const CACHE_VERSION = 'v1.4.6'
+const CACHE_VERSION = 'v1.5.0'
 const STATIC_CACHE = `${CACHE_PREFIX}-static-${CACHE_VERSION}`
 const PAGES_CACHE = `${CACHE_PREFIX}-pages-${CACHE_VERSION}`
 const RSC_CACHE = `${CACHE_PREFIX}-rsc-${CACHE_VERSION}`
@@ -56,14 +56,18 @@ self.addEventListener('install', (event) => {
         )
       )
 
-      // 2. CRITICAL: Deep precache /offline chunks (HTML + dynamic JavaScript bundles + CSS)
-      // Guarantees zero ChunkLoadError when disconnected devices navigate to offline fallback
+      // 2. CRITICAL: Deep precache /offline chunks (HTML + dynamic JavaScript bundles + CSS + RSC Flight Stream)
+      // Guarantees zero ChunkLoadError and zero RSC failure when disconnected devices navigate
       try {
-        const offlineRes = await fetch('/offline', { cache: 'no-cache' })
-        if (offlineRes.ok) {
-          const sanitized = await cleanResponseForCache(offlineRes)
+        const [offlineRes, offlineRscRes] = await Promise.allSettled([
+          fetch('/offline', { cache: 'no-cache' }),
+          fetch('/offline', { headers: { 'RSC': '1', 'Accept': 'text/x-component' }, cache: 'no-cache' })
+        ])
+
+        if (offlineRes.status === 'fulfilled' && offlineRes.value.ok) {
+          const sanitized = await cleanResponseForCache(offlineRes.value)
           await cache.put('/offline', sanitized.clone())
-          const htmlText = await offlineRes.text()
+          const htmlText = await offlineRes.value.text()
           const chunkMatches = Array.from(new Set(htmlText.match(/\/_next\/static\/(?:chunks|css)\/[a-zA-Z0-9_\-\.\/]+\.(?:js|css)/g) || []))
           if (chunkMatches.length > 0) {
             console.log('[SW] Deep precaching', chunkMatches.length, 'runtime scripts/styles for /offline fallback')
@@ -73,6 +77,16 @@ self.addEventListener('install', (event) => {
               )
             )
           }
+        }
+
+        if (offlineRscRes.status === 'fulfilled' && offlineRscRes.value.ok) {
+          const rscCache = await caches.open(RSC_CACHE)
+          const sanitizedRsc = await cleanResponseForCache(offlineRscRes.value)
+          await Promise.all([
+            rscCache.put('/offline', sanitizedRsc.clone()),
+            rscCache.put(new URL('/offline', self.location.origin).href, sanitizedRsc)
+          ])
+          console.log('[SW] Successfully precached /offline RSC flight stream')
         }
       } catch (err) {
         console.warn('[SW] Deep precache for /offline failed:', err)
@@ -203,9 +217,12 @@ self.addEventListener('fetch', (event) => {
           if (cached) {
             return cached
           }
-          // Fallback to cached dashboard or offline RSC stream
-          const fallbackRsc = (await cache.match('/dashboard', { ignoreSearch: true, ignoreVary: true })) ||
-                              (await cache.match('/offline', { ignoreSearch: true, ignoreVary: true }))
+          // Fallback to cached offline RSC stream or dashboard
+          const staticCache = await caches.open(STATIC_CACHE)
+          const fallbackRsc = (await cache.match('/offline', { ignoreSearch: true, ignoreVary: true })) ||
+                              (await cache.match(new URL('/offline', self.location.origin).href, { ignoreSearch: true, ignoreVary: true })) ||
+                              (await cache.match('/dashboard', { ignoreSearch: true, ignoreVary: true })) ||
+                              (await staticCache.match('/offline'))
           if (fallbackRsc) {
             return fallbackRsc
           }

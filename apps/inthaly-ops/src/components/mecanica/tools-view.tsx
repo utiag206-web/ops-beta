@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { 
-  Hammer, Plus, Search, CheckCircle2, AlertTriangle, 
+import {
+  Hammer, Plus, Search, CheckCircle2, AlertTriangle,
   Trash2, X, Pencil, ShieldAlert, Ban, Loader2
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -89,7 +89,7 @@ export function ToolsView({
             return updated
           })
         }
-      } catch (_) {}
+      } catch (_) { }
     }
     replayPending()
   }, [initialItems, persistToServer, scopedKey])
@@ -365,13 +365,13 @@ export function ToolsView({
   }
 
   const filteredItems = items.filter(item => {
-    const matchSearch = 
+    const matchSearch =
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (item.assigned_to || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       (item.brand || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.location.toLowerCase().includes(searchTerm.toLowerCase())
-    
+
     const matchCondition = filterCondition === 'todos' || item.condition === filterCondition
     return matchSearch && matchCondition
   })
@@ -381,29 +381,29 @@ export function ToolsView({
   const deBaja = items.filter(i => i.condition === 'de_baja').length
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-12">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-6 bg-white p-5 sm:p-7 rounded-2xl sm:rounded-[2rem] shadow-sm border border-slate-100">
-        <div className="flex items-center gap-4 sm:gap-5">
-          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-purple-100 text-purple-600 rounded-2xl sm:rounded-[2rem] flex items-center justify-center shadow-sm shrink-0">
-            <Hammer size={26} className="sm:w-8 sm:h-8" />
+    <div className="space-y-3.5 sm:space-y-4 pb-8">
+      {/* Header Compacto Empresarial */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100">
+        <div className="flex items-center gap-3 text-left w-full md:w-auto">
+          <div className="w-10 h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-purple-100/60">
+            <Hammer size={20} />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-800 tracking-tight leading-tight">
+            <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">
               Control de Herramientas y Equipos Menores
             </h1>
-            <p className="text-slate-500 font-medium text-xs sm:text-sm mt-0.5 sm:mt-1">
+            <p className="text-slate-500 font-medium text-xs">
               Inventario de taller, estado de operatividad, asignaciones y custodia.
             </p>
           </div>
         </div>
 
         {canCreate && (
-          <button 
+          <button
             onClick={handleOpenCreate}
-            className="w-full md:w-auto bg-purple-600 hover:bg-purple-700 text-white px-5 sm:px-7 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-purple-100 active:scale-95 text-xs sm:text-sm cursor-pointer"
+            className="w-full md:w-auto h-9 bg-purple-600 hover:bg-purple-700 text-white px-4 rounded-xl font-bold transition-all inline-flex items-center justify-center gap-2 shadow-xs active:scale-95 text-xs cursor-pointer"
           >
-            <Plus size={18} strokeWidth={2.5} />
+            <Plus size={16} strokeWidth={2.5} />
             <span>Registrar Herramienta</span>
           </button>
         )}
@@ -411,54 +411,53 @@ export function ToolsView({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-            <Hammer size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100/60">
+            <Hammer size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Total Herramientas</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{items.length}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Total Herramientas</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{items.length}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <CheckCircle2 size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/60">
+            <CheckCircle2 size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Operativas</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{operativos}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Operativas</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{operativos}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <AlertTriangle size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100/60">
+            <AlertTriangle size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">En Reparación</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{enReparacion}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">En Reparación</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{enReparacion}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-sm flex items-center gap-3 sm:gap-4">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-            <Trash2 size={20} className="sm:w-6 sm:h-6" />
+        <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 shadow-xs flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100/60">
+            <Trash2 size={18} />
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase tracking-tight text-slate-400">Dadas de Baja</p>
-            <p className="text-lg sm:text-2xl font-black text-slate-800">{deBaja}</p>
+            <p className="text-[10px] font-bold uppercase tracking-tight text-slate-400">Dadas de Baja</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-tight">{deBaja}</p>
           </div>
         </div>
       </div>
-
       {/* Main Table Container */}
-      <div className="bg-white rounded-2xl sm:rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-xs overflow-hidden">
         {/* Search & Condition Filter */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 sm:gap-4 bg-slate-50/40">
+        <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-slate-50/40">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-            <input 
+            <input
               type="text"
               placeholder="Buscar por código, nombre, marca o custodio..."
               value={searchTerm}
@@ -477,11 +476,10 @@ export function ToolsView({
               <button
                 key={c.id}
                 onClick={() => setFilterCondition(c.id)}
-                className={`px-3 py-1.5 rounded-lg sm:rounded-xl text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer ${
-                  filterCondition === c.id 
-                    ? 'bg-purple-600 text-white shadow-xs' 
-                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-                }`}
+                className={`px-3 py-1.5 rounded-lg sm:rounded-xl text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer ${filterCondition === c.id
+                  ? 'bg-purple-600 text-white shadow-xs'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
               >
                 {c.label}
               </button>
@@ -531,13 +529,12 @@ export function ToolsView({
                     {item.location}
                   </td>
                   <td className="py-4 px-5 text-center">
-                    <span className={`text-[9.5px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
-                      item.condition === 'operativo' 
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200' 
-                        : item.condition === 'en_reparacion'
+                    <span className={`text-[9.5px] font-black uppercase px-2.5 py-0.5 rounded-full border whitespace-nowrap ${item.condition === 'operativo'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : item.condition === 'en_reparacion'
                         ? 'bg-amber-50 text-amber-700 border-amber-200'
                         : 'bg-rose-50 text-rose-700 border-rose-200'
-                    }`}>
+                      }`}>
                       {item.condition === 'operativo' ? '✅ Operativo' : item.condition === 'en_reparacion' ? '⏳ En Reparación' : '⛔ De Baja'}
                     </span>
                   </td>
@@ -644,150 +641,150 @@ export function ToolsView({
       {isModalOpen && (
         <ModalPortal>
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-100 animate-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
-            <div className="px-6 sm:px-8 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
-                  {editingItem ? 'Editar Herramienta' : 'Registrar Herramienta'}
-                </h2>
-                <p className="text-slate-400 text-xs font-bold tracking-tight">
-                  {editingItem ? `Modificando herramienta [${editingItem.code}]` : 'Incorporación al inventario técnico de taller.'}
-                </p>
+            <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border border-slate-100 animate-in zoom-in-95 duration-200 max-h-[90vh] flex flex-col">
+              <div className="px-6 sm:px-8 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+                    {editingItem ? 'Editar Herramienta' : 'Registrar Herramienta'}
+                  </h2>
+                  <p className="text-slate-400 text-xs font-bold tracking-tight">
+                    {editingItem ? `Modificando herramienta [${editingItem.code}]` : 'Incorporación al inventario técnico de taller.'}
+                  </p>
+                </div>
+                <button
+                  onClick={() => { setIsModalOpen(false); setEditingItem(null); }}
+                  className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400 cursor-pointer"
+                >
+                  <X size={20} />
+                </button>
               </div>
-              <button 
-                onClick={() => { setIsModalOpen(false); setEditingItem(null); }} 
-                className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-400 cursor-pointer"
-              >
-                <X size={20} />
-              </button>
-            </div>
 
-            <form onSubmit={handleSave} className="p-6 sm:p-8 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
-              <div className="grid grid-cols-2 gap-4">
+              <form onSubmit={handleSave} className="p-6 sm:p-8 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase">Código Único *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Ej: HERR-001"
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
+                      value={form.code}
+                      onChange={e => setForm(prev => ({ ...prev, code: e.target.value.toUpperCase() }))}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase">Categoría</label>
+                    <select
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
+                      value={form.category}
+                      onChange={e => setForm(prev => ({ ...prev, category: e.target.value }))}
+                    >
+                      <option value="Eléctrica">Eléctrica</option>
+                      <option value="Manual">Manual</option>
+                      <option value="Hidráulica">Hidráulica</option>
+                      <option value="Neumática">Neumática</option>
+                      <option value="Medición">Medición / Diagnóstico</option>
+                      <option value="Seguridad">Seguridad / Bloqueo</option>
+                    </select>
+                  </div>
+                </div>
+
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase">Código Único *</label>
+                  <label className="text-[10px] font-black text-slate-400 uppercase">Descripción / Nombre de la Herramienta *</label>
                   <input
                     type="text"
                     required
-                    placeholder="Ej: HERR-001"
+                    placeholder="Ej: Amoladora Angular 7 pulg, Llave de Impacto..."
                     className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
-                    value={form.code}
-                    onChange={e => setForm(prev => ({ ...prev, code: e.target.value.toUpperCase() }))}
+                    value={form.name}
+                    onChange={e => setForm(prev => ({ ...prev, name: e.target.value }))}
                   />
                 </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase">Marca / Fabricante</label>
+                    <input
+                      type="text"
+                      placeholder="Ej: Bosch, DeWalt, Stanley..."
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
+                      value={form.brand}
+                      onChange={e => setForm(prev => ({ ...prev, brand: e.target.value }))}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase">Estado Inicial</label>
+                    <select
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
+                      value={form.condition}
+                      onChange={e => setForm(prev => ({ ...prev, condition: e.target.value as 'operativo' | 'en_reparacion' | 'de_baja' }))}
+                    >
+                      <option value="operativo">Operativo</option>
+                      <option value="en_reparacion">En Reparación</option>
+                      <option value="de_baja">De Baja</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase">Custodio / Asignado a</label>
+                    <input
+                      type="text"
+                      placeholder="Ej: Taller Central, Juan Pérez..."
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
+                      value={form.assigned_to}
+                      onChange={e => setForm(prev => ({ ...prev, assigned_to: e.target.value }))}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-slate-400 uppercase">Ubicación Física</label>
+                    <input
+                      type="text"
+                      placeholder="Ej: Estante A, Maletín #2..."
+                      className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
+                      value={form.location}
+                      onChange={e => setForm(prev => ({ ...prev, location: e.target.value }))}
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase">Categoría</label>
-                  <select
+                  <label className="text-[10px] font-black text-slate-400 uppercase">Fecha de Inspección</label>
+                  <input
+                    type="date"
                     className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
-                    value={form.category}
-                    onChange={e => setForm(prev => ({ ...prev, category: e.target.value }))}
+                    value={form.last_inspection_date}
+                    onChange={e => setForm(prev => ({ ...prev, last_inspection_date: e.target.value }))}
+                  />
+                </div>
+
+                <div className="flex gap-3 pt-3 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => { setIsModalOpen(false); setEditingItem(null); }}
+                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs transition-colors cursor-pointer"
                   >
-                    <option value="Eléctrica">Eléctrica</option>
-                    <option value="Manual">Manual</option>
-                    <option value="Hidráulica">Hidráulica</option>
-                    <option value="Neumática">Neumática</option>
-                    <option value="Medición">Medición / Diagnóstico</option>
-                    <option value="Seguridad">Seguridad / Bloqueo</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-400 uppercase">Descripción / Nombre de la Herramienta *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ej: Amoladora Angular 7 pulg, Llave de Impacto..."
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
-                  value={form.name}
-                  onChange={e => setForm(prev => ({ ...prev, name: e.target.value }))}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase">Marca / Fabricante</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: Bosch, DeWalt, Stanley..."
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
-                    value={form.brand}
-                    onChange={e => setForm(prev => ({ ...prev, brand: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase">Estado Inicial</label>
-                  <select
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
-                    value={form.condition}
-                    onChange={e => setForm(prev => ({ ...prev, condition: e.target.value as 'operativo' | 'en_reparacion' | 'de_baja' }))}
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-lg shadow-purple-100 text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
                   >
-                    <option value="operativo">Operativo</option>
-                    <option value="en_reparacion">En Reparación</option>
-                    <option value="de_baja">De Baja</option>
-                  </select>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 size={15} className="animate-spin" />
+                        <span>Guardando...</span>
+                      </>
+                    ) : (
+                      editingItem ? 'Guardar Cambios' : 'Registrar Herramienta'
+                    )}
+                  </button>
                 </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase">Custodio / Asignado a</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: Taller Central, Juan Pérez..."
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
-                    value={form.assigned_to}
-                    onChange={e => setForm(prev => ({ ...prev, assigned_to: e.target.value }))}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase">Ubicación Física</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: Estante A, Maletín #2..."
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
-                    value={form.location}
-                    onChange={e => setForm(prev => ({ ...prev, location: e.target.value }))}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[10px] font-black text-slate-400 uppercase">Fecha de Inspección</label>
-                <input
-                  type="date"
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-xl p-2.5 text-xs font-bold outline-none"
-                  value={form.last_inspection_date}
-                  onChange={e => setForm(prev => ({ ...prev, last_inspection_date: e.target.value }))}
-                />
-              </div>
-
-              <div className="flex gap-3 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => { setIsModalOpen(false); setEditingItem(null); }}
-                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-xs transition-colors cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-lg shadow-purple-100 text-xs transition-all cursor-pointer flex items-center justify-center gap-2"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 size={15} className="animate-spin" />
-                      <span>Guardando...</span>
-                    </>
-                  ) : (
-                    editingItem ? 'Guardar Cambios' : 'Registrar Herramienta'
-                  )}
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
-        </div>
         </ModalPortal>
       )}
 
@@ -795,41 +792,41 @@ export function ToolsView({
       {itemToDelete && (
         <ModalPortal>
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-100 p-6 space-y-4">
-            <div className="flex items-center gap-3 text-rose-600">
-              <div className="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
-                <ShieldAlert size={22} />
+            <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-100 p-6 space-y-4">
+              <div className="flex items-center gap-3 text-rose-600">
+                <div className="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
+                  <ShieldAlert size={22} />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Confirmar Eliminación</h3>
+                  <p className="text-xs text-slate-500">Esta acción no se puede deshacer.</p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900">Confirmar Eliminación</h3>
-                <p className="text-xs text-slate-500">Esta acción no se puede deshacer.</p>
+
+              <div className="bg-slate-50 p-3 rounded-xl text-xs space-y-1 text-slate-700 border border-slate-100">
+                <p><span className="font-bold">Código:</span> {itemToDelete.code}</p>
+                <p><span className="font-bold">Herramienta:</span> {itemToDelete.name}</p>
+                <p><span className="font-bold">Marca:</span> {itemToDelete.brand || '—'}</p>
+                <p><span className="font-bold">Custodio:</span> {itemToDelete.assigned_to || 'Taller Central'}</p>
+                <p><span className="font-bold">Ubicación:</span> {itemToDelete.location}</p>
               </div>
-            </div>
 
-            <div className="bg-slate-50 p-3 rounded-xl text-xs space-y-1 text-slate-700 border border-slate-100">
-              <p><span className="font-bold">Código:</span> {itemToDelete.code}</p>
-              <p><span className="font-bold">Herramienta:</span> {itemToDelete.name}</p>
-              <p><span className="font-bold">Marca:</span> {itemToDelete.brand || '—'}</p>
-              <p><span className="font-bold">Custodio:</span> {itemToDelete.assigned_to || 'Taller Central'}</p>
-              <p><span className="font-bold">Ubicación:</span> {itemToDelete.location}</p>
-            </div>
-
-            <div className="flex items-center gap-3 pt-2">
-              <button
-                onClick={() => setItemToDelete(null)}
-                className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                onClick={handleConfirmDelete}
-                className="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition-colors shadow-sm shadow-rose-200 cursor-pointer"
-              >
-                Eliminar Registro
-              </button>
+              <div className="flex items-center gap-3 pt-2">
+                <button
+                  onClick={() => setItemToDelete(null)}
+                  className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={handleConfirmDelete}
+                  className="flex-1 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs transition-colors shadow-sm shadow-rose-200 cursor-pointer"
+                >
+                  Eliminar Registro
+                </button>
+              </div>
             </div>
           </div>
-        </div>
         </ModalPortal>
       )}
     </div>

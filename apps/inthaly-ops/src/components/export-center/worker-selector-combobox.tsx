@@ -1,5 +1,7 @@
 'use client'
 
+import { ModalPortal } from '@/components/ui/modal-portal'
+
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { Search, ChevronDown, Check, Users, User, X, Sparkles, Building2 } from 'lucide-react'
 
@@ -56,16 +58,26 @@ export function WorkerSelectorCombobox({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  // Filtered workers calculation
+  // Normalizador para búsqueda predictiva insensible a acentos
+  const normalize = (str: string) => {
+    return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+  }
+
+  // Filtered workers calculation predictiva multi-criterio
   const filteredWorkers = useMemo(() => {
     if (!searchQuery.trim()) return workers
-    const q = searchQuery.toLowerCase().trim()
-    return workers.filter(w => 
-      w.fullName.toLowerCase().includes(q) ||
-      w.dni.toLowerCase().includes(q) ||
-      (w.area && w.area.toLowerCase().includes(q)) ||
-      (w.position && w.position.toLowerCase().includes(q))
-    )
+    const rawTokens = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean)
+    const tokens = rawTokens.map(t => normalize(t))
+
+    return workers.filter(w => {
+      const normFull = normalize(w.fullName || '')
+      const normDni = normalize(w.dni || '')
+      const normPos = normalize(w.position || '')
+      const normArea = normalize(w.area || '')
+      const blob = `${normFull} ${normDni} ${normPos} ${normArea}`
+
+      return tokens.every(token => blob.includes(token))
+    })
   }, [workers, searchQuery])
 
   const handleSelect = (workerId: string) => {
@@ -156,6 +168,7 @@ export function WorkerSelectorCombobox({
 
       {/* 2. Spotlight Popover Modal */}
       {isOpen && (
+    <ModalPortal>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-150">
           
           {/* Backdrop Click */}
@@ -298,6 +311,7 @@ export function WorkerSelectorCombobox({
 
           </div>
         </div>
+        </ModalPortal>
       )}
 
     </div>

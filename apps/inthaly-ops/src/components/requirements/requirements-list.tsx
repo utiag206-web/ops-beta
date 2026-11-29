@@ -195,7 +195,7 @@ export default function RequirementsPage({ userRole, initialData = [] }: { userR
         
         <button 
           onClick={() => setIsModalOpen(true)}
-          className="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-bold transition-all flex items-center justify-center gap-2 shadow-sm shadow-indigo-200 active:scale-95 text-xs cursor-pointer"
+          className="w-full md:w-auto h-9 bg-indigo-600 hover:bg-indigo-700 text-white px-4 rounded-xl font-bold transition-all inline-flex items-center justify-center gap-2 shadow-xs shadow-indigo-200 active:scale-95 text-xs cursor-pointer"
         >
           <Plus size={16} strokeWidth={2.5} />
           <span>Nuevo Requerimiento</span>

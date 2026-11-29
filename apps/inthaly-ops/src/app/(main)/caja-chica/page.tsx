@@ -216,64 +216,65 @@ export default function CajaChicaPage() {
  }
 
  return (
- <div className="space-y-8 animate-in fade-in duration-700 pb-20">
- {/* Header Section */}
- <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
- <div className="absolute top-0 right-0 w-64 h-64 bg-blue-50/50 rounded-full -mr-32 -mt-32 blur-3xl"></div>
- <div className="flex items-center gap-6 relative">
- <div className="w-16 h-16 bg-slate-900 text-white rounded-[1.8rem] flex items-center justify-center shadow-xl shadow-slate-200">
- <Coins size={32} />
- </div>
- <div>
- {['admin', 'gerente', 'super_admin', 'superadmin'].includes(role_id || '') ? (
- <div className="flex flex-col gap-1">
- <p className="text-[10px] font-bold text-blue-600 tracking-tight ml-1">Vista Administrativa Central</p>
- <select 
- value={area}
- onChange={(e) => setArea(e.target.value)}
- className="bg-transparent border-none p-0 text-3xl font-bold text-slate-800 tracking-tight focus:ring-0 outline-none cursor-pointer hover:text-blue-600 transition-colors"
- >
- {warehouses.map(w => (
- <option key={w} value={w}>Caja Chica: {w}</option>
- ))}
- </select>
- </div>
- ) : (
- <>
- <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Caja Chica: {area}</h1>
- <p className="text-slate-500 font-bold text-lg">Gestión de ingresos y gastos {area}</p>
- </>
- )}
- </div>
- </div>
- 
- <div className="flex flex-wrap items-center gap-3 relative z-10">
- <button 
- onClick={handleExportExcel}
- className="flex items-center gap-2.5 px-6 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-[1.5rem] transition-all shadow-xl shadow-emerald-200 hover:scale-[1.02] active:scale-[0.98]"
- title="Exportar movimientos visibles a Excel"
- >
- <FileSpreadsheet className="w-5 h-5" />
- Exportar Excel
- </button>
+ <div className="space-y-3.5 sm:space-y-4 animate-in fade-in duration-700 pb-20">
+ {/* Header Section - Alineado Inthaly Ops */}
+  <div className="bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+    <div className="flex items-center gap-3 text-left w-full md:w-auto">
+      <div className="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-slate-800">
+        <Coins size={20} />
+      </div>
+      <div>
+        {['admin', 'gerente', 'super_admin', 'superadmin'].includes(role_id || '') ? (
+          <div className="flex flex-col">
+            <span className="text-[10px] font-bold text-blue-600 tracking-tight">Vista Administrativa Central</span>
+            <div className="flex items-center gap-2">
+              <select 
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                className="bg-transparent border-none p-0 text-base sm:text-lg font-bold text-slate-800 tracking-tight focus:ring-0 outline-none cursor-pointer hover:text-blue-600 transition-colors"
+              >
+                {warehouses.map(w => (
+                  <option key={w} value={w}>Caja Chica: {w}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <h1 className="text-base sm:text-lg font-bold text-slate-800 tracking-tight leading-snug">Caja Chica: {area}</h1>
+            <p className="text-slate-500 font-medium text-xs">Gestión de ingresos y gastos {area}</p>
+          </div>
+        )}
+      </div>
+    </div>
+    
+    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+      <button 
+        onClick={handleExportExcel}
+        className="h-9 px-3.5 rounded-xl font-bold text-xs border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-95 cursor-pointer"
+        title="Exportar movimientos visibles a Excel"
+      >
+        <FileSpreadsheet size={15} />
+        <span>Exportar Excel</span>
+      </button>
 
- <button 
- onClick={() => {
- setSelectedTransaction(null)
- setIsModalOpen(true)
- }}
- className="flex items-center gap-3 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-[1.5rem] transition-all shadow-xl shadow-blue-200 hover:scale-[1.02] active:scale-[0.98]"
- >
- <Plus className="w-5 h-5" />
- Registrar Movimiento
- </button>
- </div>
- </div>
+      <button 
+        onClick={() => {
+          setSelectedTransaction(null)
+          setIsModalOpen(true)
+        }}
+        className="h-9 px-4 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center justify-center gap-2 shadow-xs shadow-blue-200 transition-all active:scale-95 cursor-pointer"
+      >
+        <Plus size={16} strokeWidth={2.5} />
+        <span>Registrar Movimiento</span>
+      </button>
+    </div>
+  </div>
 
- {/* Stats Grid */}
+  {/* Stats Grid */}
  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
  {/* Widget 1: Saldo Actual */}
- <div className="bg-slate-900 p-8 rounded-[2rem] shadow-2xl relative overflow-hidden col-span-1 md:col-span-1">
+ <div className="bg-slate-900 p-3.5 sm:p-4 rounded-xl shadow-xs relative overflow-hidden col-span-1 md:col-span-1">
  <div className="absolute top-4 right-4 text-white/10 rotate-12">
  <Wallet size={80} />
  </div>

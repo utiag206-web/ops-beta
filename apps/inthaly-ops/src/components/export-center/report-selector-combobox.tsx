@@ -1,5 +1,7 @@
 'use client'
 
+import { ModalPortal } from '@/components/ui/modal-portal'
+
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { 
   Search, ChevronDown, Check, Sparkles, Layers, 
@@ -136,6 +138,7 @@ export function ReportSelectorCombobox({
 
       {/* 2. Spotlight / Command Popover Modal */}
       {isOpen && (
+    <ModalPortal>
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-150">
           
           {/* Backdrop Click */}
@@ -281,6 +284,7 @@ export function ReportSelectorCombobox({
 
           </div>
         </div>
+        </ModalPortal>
       )}
 
     </div>
